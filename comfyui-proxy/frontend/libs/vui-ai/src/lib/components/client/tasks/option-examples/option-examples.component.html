@@ -1,0 +1,58 @@
+@if (hasPictures()) {
+  <button
+    mat-icon-button
+    type="button"
+    class="info"
+    [matMenuTriggerFor]="menu"
+    [disabled]="disabled()"
+    [attr.aria-label]="'Show examples for ' + option().label"
+  >
+    <mat-icon>info_outline</mat-icon>
+  </button>
+  <mat-menu #menu="matMenu" xPosition="before" class="option-examples-menu">
+    <div class="examples" role="presentation">
+      @for (choice of choices(); track choice.key) {
+        <div class="cell">
+          <button
+            mat-menu-item
+            type="button"
+            class="tile"
+            role="menuitemradio"
+            [class.selected]="isSelected(choice)"
+            [attr.aria-checked]="isSelected(choice)"
+            [attr.data-value]="choice.key"
+            (click)="picked.emit(choice.value)"
+          >
+            @if (choice.picture; as src) {
+              <span class="content">
+                <lib-task-media
+                  class="media"
+                  [src]="src"
+                  [kind]="choice.kind"
+                  [alt]="option().label + ': ' + choice.label"
+                />
+                <span class="name">{{ choice.label }}</span>
+              </span>
+            } @else {
+              <span class="content">
+                <span class="placeholder">No sample picture</span>
+                <span class="name">{{ choice.label }}</span>
+              </span>
+            }
+          </button>
+          @if (choice.picture; as src) {
+            <button
+              mat-icon-button
+              type="button"
+              class="zoom"
+              [attr.aria-label]="'Enlarge ' + option().label + ': ' + choice.label"
+              (click)="enlarge(choice, $event)"
+            >
+              <mat-icon>zoom_in</mat-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </mat-menu>
+}

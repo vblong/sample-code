@@ -1,0 +1,86 @@
+<div class="tutorial-container">
+  <h3 mat-dialog-title>How to do it</h3>
+  <mat-dialog-content>
+    <mat-stepper [linear]="isLinear" #stepper>
+      <!-- Step 1 -->
+      <mat-step label="Step 1">
+        <div class="step-container">
+          <div>
+            <button style="opacity: 0" mat-icon-button matStepperPrevious>
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+          </div>
+          <div class="content-container">
+            <img
+              class="image-tutorial"
+              src="/assets/images/sample-upload.svg"
+              alt="Tutorial 1 - upload image"
+            />
+            <h3>Step 1: Upload your image</h3>
+          </div>
+          <div>
+            <button mat-icon-button matStepperNext>
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-step>
+      <!-- Step 2 -->
+      <mat-step label="Step 2">
+        <div class="step-container">
+          <div>
+            <button mat-icon-button matStepperPrevious>
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+          </div>
+          <div class="content-container">
+            <img
+              class="image-tutorial"
+              src="/assets/images/sample-mask.svg"
+              alt="Tutorial 2 - draw the area to edit"
+            />
+            <h3>Step 2: Draw the area to edit</h3>
+          </div>
+          <div>
+            <button mat-icon-button matStepperNext>
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-step>
+      <!-- Step 3 -->
+      <mat-step label="Step 3">
+        <div class="step-container">
+          <div>
+            <button mat-icon-button matStepperPrevious>
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+          </div>
+          <div class="content-container">
+            <img
+              class="image-tutorial"
+              src="/assets/images/sample-result.svg"
+              alt="Tutorial 3 - Click generate and wait"
+            />
+            <h3>Step 3: Click generate and wait</h3>
+          </div>
+          <div>
+            <button style="opacity: 0" mat-button matStepperNext>
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-step>
+    </mat-stepper>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <mat-checkbox
+      class="example-margin"
+      style="margin-right: 15px"
+      [(ngModel)]="notShowAgain"
+      (ngModelChange)="onNotShowAgain()"
+      >Do not show again</mat-checkbox
+    >
+    <button mat-button mat-dialog-close cdkFocusInitial>Close</button>
+  </mat-dialog-actions>
+</div>

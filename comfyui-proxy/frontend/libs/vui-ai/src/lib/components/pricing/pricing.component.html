@@ -1,0 +1,139 @@
+<vui-base-page pageTitle="Pricing">
+  <div class="pricing-page">
+    <section class="hero">
+      <p class="eyebrow">Premium tokens</p>
+      <h1>Top up once. Create whenever.</h1>
+      <p class="lede">
+        Premium tokens work on every task, never expire, and are only used after
+        your free tokens run out.
+      </p>
+
+      <div class="balance" aria-label="Your token balance">
+        <div class="stat">
+          <span class="stat-value">{{
+            sessionUserStore.user.free_coins() | number
+          }}</span>
+          <span class="stat-label">free tokens</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">{{
+            sessionUserStore.user.available_coins() | number
+          }}</span>
+          <span class="stat-label">premium tokens</span>
+        </div>
+        <p class="balance-note">
+          Free tokens refill to
+          {{ systemStore.freeTokensAmount() | number }} once a day. Paid tokens
+          are spent only after those run out.
+        </p>
+      </div>
+    </section>
+
+    @if (bundles().length) {
+      <section class="bundles" aria-label="Token bundles">
+        @for (bundle of bundles(); track bundle.id) {
+          <article class="bundle-card" [class.selected]="bundle.selected">
+            @if (bundle.id === bestValueId()) {
+              <span class="ribbon">Best value</span>
+            }
+
+            <div class="card-head">
+              <p class="tokens">{{ bundle.tokens | number }}</p>
+              <p class="tokens-label">tokens</p>
+            </div>
+
+            <p class="price">
+              ${{ bundle.price | number : '1.0-2' }}
+              @if (bundle.save > 0) {
+                <span class="save">
+                  {{ bundle.save | number : '1.0-0' }}% off
+                </span>
+              }
+            </p>
+
+            <ul class="perks">
+              <li>
+                <mat-icon>image</mat-icon>
+                <span>
+                  {{ bundle.totalImagesMax | number : '1.0-0' }}–{{
+                    bundle.totalImages | number : '1.0-0'
+                  }}
+                  generations
+                </span>
+              </li>
+              <li>
+                <mat-icon>sell</mat-icon>
+                <span>
+                  ${{ bundle.usdPerImage | number : '1.0-2' }}–${{
+                    bundle.usdPerImageMax | number : '1.0-2'
+                  }}
+                  per generation
+                </span>
+              </li>
+              <li>
+                <mat-icon>all_inclusive</mat-icon>
+                <span>Never expires</span>
+              </li>
+            </ul>
+
+            <button
+              mat-flat-button
+              type="button"
+              class="select"
+              [attr.aria-pressed]="bundle.selected"
+              (click)="onSelectBundle(bundle.id)"
+            >
+              @if (bundle.selected) {
+                <mat-icon>check</mat-icon>
+              }
+              {{ bundle.selected ? 'Selected' : 'Choose bundle' }}
+            </button>
+          </article>
+        }
+      </section>
+
+      <p class="range-note">
+        Prices per generation are calculated from the cheapest and the most
+        expensive task available, so the actual cost depends on what you create.
+      </p>
+    } @else {
+      <p class="empty">
+        No bundles are available right now. Please check back later.
+      </p>
+    }
+
+    <section class="checkout" aria-label="Checkout">
+      <div class="checkout-copy">
+        @if (!systemStore.paypalEnabled()) {
+          <h2>Checkout unavailable</h2>
+          <p>Checkout is not available right now. Please try again later.</p>
+        } @else {
+          @if (selectedBundle(); as selected) {
+            <h2>
+              {{ selected.tokens | number }} tokens for ${{
+                selected.price | number : '1.0-2'
+              }}
+            </h2>
+            <p>
+              Finish the payment with PayPal. Tokens are added as soon as it is
+              confirmed.
+            </p>
+          } @else {
+            <h2>Ready when you are</h2>
+            <p>Choose a bundle above to continue to checkout.</p>
+          }
+        }
+      </div>
+
+      <div
+        #paypal
+        class="paypal-slot"
+        [class.is-hidden]="
+          !systemStore.paypalEnabled() || !atLeastOneBundleSelected
+        "
+      >
+        <div id="paypal-button-container"></div>
+      </div>
+    </section>
+  </div>
+</vui-base-page>

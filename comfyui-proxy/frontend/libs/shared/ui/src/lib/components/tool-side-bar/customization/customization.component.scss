@@ -1,0 +1,72 @@
+:ng-deep .mdc-slider__value-indicator {
+  background-color: var(--mat-sys-primary);
+}
+
+.mat-mdc-standard-chip.mdc-evolution-chip--with-trailing-action
+  .mdc-evolution-chip__action--trailing {
+  background-color: rgba(0, 0, 0, 0) !important;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+.tool-slider {
+  display: flex;
+  align-items: center;
+  #sample-brush {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--mat-sys-on-surface);
+    opacity: 0.5;
+  }
+}
+
+.prompt-type-selector {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Mat form field
+:host ::ng-deep {
+  .mat-form-field-appearance-outline .mat-form-field-outline,
+  .mat-mdc-form-field.mat-focused .mat-mdc-select-arrow,
+  .mat-mdc-select-arrow,
+  .mat-mdc-form-field-infix mat-label {
+    color: var(--mat-sys-primary);
+  }
+
+  .mdc-text-field--filled:not(.mdc-text-field--disabled)
+    .mdc-line-ripple::after {
+    border-bottom-color: var(--mat-sys-primary);
+  }
+
+  .mdc-button__label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .vui-slide-toggle {
+    .mdc-switch:enabled:focus:not(:active) .mdc-switch__track::after,
+    .mdc-switch:enabled:hover:not(:focus):not(:active)
+      .mdc-switch__track::after,
+    .mdc-switch__track::after {
+      background-color: var(--mat-sys-outline-variant);
+    }
+    .mdc-switch.mdc-switch--selected {
+      .mdc-switch__handle::after {
+        background-color: var(--mat-sys-primary) !important;
+      }
+    }
+    .mdc-switch--selected .mdc-switch__icon {
+      fill: var(
+        --mdc-switch-unselected-icon-color,
+        var(--mat-sys-surface-variant)
+      );
+    }
+  }
+}

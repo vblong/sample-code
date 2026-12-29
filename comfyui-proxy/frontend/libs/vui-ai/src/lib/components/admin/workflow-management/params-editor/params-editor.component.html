@@ -1,0 +1,277 @@
+<div class="toolbar">
+  <button mat-stroked-button type="button" (click)="add()">+ Add param</button>
+</div>
+
+<p class="hint">
+  A param is an input of the workflow. <b>User</b> params appear in the order form
+  (and can change the price). <b>Server</b> params are filled by the backend and
+  users can never set them. <b>Task</b> params get their value from the task, so
+  one workflow can serve many tasks with a different prompt. <b>Image, video and
+  audio</b> params are the files a user uploads; the param name is the name of the
+  upload. Anything not bound to a param stays fixed.
+</p>
+
+<mat-accordion multi>
+  @for (item of items(); track $index) {
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ item.name || '(unnamed)' }}</mat-panel-title>
+        <mat-panel-description>
+          {{ item.type }} · {{ item.scope }}
+          @if (item.targets.length) {
+            · {{ item.targets.length }} target(s)
+          }
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+
+      <div class="grid">
+        <mat-form-field>
+          <mat-label>Name</mat-label>
+          <input matInput [(ngModel)]="item.name" placeholder="enhancedLighting" />
+          <mat-hint>Letters, digits and _</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Type</mat-label>
+          <mat-select
+            [ngModel]="item.type"
+            (ngModelChange)="changeType(item, $event)"
+          >
+            @for (type of types; track type) {
+              <mat-option [value]="type">{{ type }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Scope</mat-label>
+          <mat-select [(ngModel)]="item.scope" [disabled]="isFile(item)">
+            <mat-option value="user">user (order form)</mat-option>
+            <mat-option value="server">server (backend only)</mat-option>
+            <mat-option value="task">task (preset of a task)</mat-option>
+          </mat-select>
+          @if (isFile(item)) {
+            <mat-hint>Files always come from the upload</mat-hint>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Label</mat-label>
+          <input matInput [(ngModel)]="item.label" />
+          <mat-hint>Shown in the order form</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="grid">
+        @switch (item.type) {
+          @case ('bool') {
+            <mat-form-field>
+              <mat-label>Default</mat-label>
+              <mat-select [(ngModel)]="item.defaultText">
+                <mat-option value="">(none)</mat-option>
+                <mat-option value="true">true</mat-option>
+                <mat-option value="false">false</mat-option>
+              </mat-select>
+            </mat-form-field>
+          }
+          @case ('enum') {
+            <mat-form-field class="wide">
+              <mat-label>Values</mat-label>
+              <input matInput [(ngModel)]="item.valuesText" placeholder="fast, high" />
+              <mat-hint>Comma separated. Numbers are stored as numbers.</mat-hint>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Default</mat-label>
+              <input matInput [(ngModel)]="item.defaultText" />
+            </mat-form-field>
+          }
+          @case ('int') {
+            <mat-form-field>
+              <mat-label>Default</mat-label>
+              <input matInput inputmode="numeric" [(ngModel)]="item.defaultText" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Min</mat-label>
+              <input matInput inputmode="numeric" [(ngModel)]="item.min" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Max</mat-label>
+              <input matInput inputmode="numeric" [(ngModel)]="item.max" />
+            </mat-form-field>
+          }
+          @case ('float') {
+            <mat-form-field>
+              <mat-label>Default</mat-label>
+              <input matInput inputmode="decimal" [(ngModel)]="item.defaultText" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Min</mat-label>
+              <input matInput inputmode="decimal" [(ngModel)]="item.min" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Max</mat-label>
+              <input matInput inputmode="decimal" [(ngModel)]="item.max" />
+            </mat-form-field>
+          }
+          @case ('string') {
+            <mat-form-field class="wide">
+              <mat-label>Default</mat-label>
+              <input matInput [(ngModel)]="item.defaultText" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Max length</mat-label>
+              <input matInput inputmode="numeric" [(ngModel)]="item.maxLength" placeholder="2000" />
+            </mat-form-field>
+          }
+          @default {
+            <!-- image, video, audio -->
+            @if (item.source) {
+              <mat-form-field>
+                <mat-label>Legacy upload</mat-label>
+                <mat-select [(ngModel)]="item.source">
+                  <mat-option value="">(none, use the param name)</mat-option>
+                  <mat-option value="input_image">input_image</mat-option>
+                  <mat-option value="mask_image">mask_image</mat-option>
+                </mat-select>
+                <mat-hint>Fixed upload of the old order flows</mat-hint>
+              </mat-form-field>
+            } @else {
+              <p class="hint file-hint">
+                The user uploads a {{ item.type }} for this param. The upload is
+                named <code>{{ item.name || 'the param name' }}</code>. Target the
+                input of a {{ item.type }} loader node.
+              </p>
+            }
+          }
+        }
+
+        <mat-checkbox [(ngModel)]="item.required">Required</mat-checkbox>
+      </div>
+
+      <h4>Targets</h4>
+      <p class="hint">
+        The graph inputs this param writes to. Pick a node and one of its inputs.
+      </p>
+      <mat-chip-set>
+        @for (target of item.targets; track target) {
+          <mat-chip (removed)="removeTarget(item, target)">
+            {{ target }}
+            <button matChipRemove type="button" aria-label="Remove target">
+              <mat-icon>cancel</mat-icon>
+            </button>
+          </mat-chip>
+          @if (!targetOk(target)) {
+            <span class="warn">not in the graph</span>
+          }
+        }
+      </mat-chip-set>
+      <div class="grid pick">
+        <mat-form-field class="wide">
+          <mat-label>Node</mat-label>
+          <mat-select [(ngModel)]="item.pickNode" (selectionChange)="item.pickField = ''">
+            @for (id of nodes(); track id) {
+              <mat-option [value]="id">{{ label(id) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Input</mat-label>
+          <mat-select [(ngModel)]="item.pickField" [disabled]="!item.pickNode">
+            @for (field of fields(item); track field) {
+              <mat-option [value]="field">{{ field }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="!item.pickNode || !item.pickField"
+          (click)="addTarget(item)"
+        >
+          + Add target
+        </button>
+      </div>
+
+      <mat-expansion-panel class="advanced">
+        <mat-expansion-panel-header>
+          <mat-panel-title>Advanced: patches, map, price</mat-panel-title>
+          <mat-panel-description>
+            @if (item.advancedText.trim()) {
+              configured
+            }
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <p class="hint">
+          JSON object with <code>patches</code> (graph changes per value),
+          <code>map</code> (value → written value), <code>mode</code>
+          ("append") and <code>extraTokenCost</code> (a number for bool params,
+          or an object keyed by value).
+        </p>
+
+        <h4>Add a LoRA for a value</h4>
+        @let lora = this.lora(item);
+        <div class="grid pick">
+          @if (patchKeys(item).length) {
+            <mat-form-field>
+              <mat-label>When value is</mat-label>
+              <mat-select [(ngModel)]="lora.valueKey">
+                @for (key of patchKeys(item); track key) {
+                  <mat-option [value]="key">{{ key }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field class="wide">
+              <mat-label>LoRA file</mat-label>
+              <input matInput [(ngModel)]="lora.loraName" placeholder="light.safetensors" />
+              <mat-hint>Must exist on the ComfyUI server</mat-hint>
+            </mat-form-field>
+            <mat-form-field class="wide">
+              <mat-label>Insert after</mat-label>
+              <mat-select [(ngModel)]="lora.after">
+                @for (id of nodes(); track id) {
+                  <mat-option [value]="id">{{ label(id) }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint>Usually the checkpoint loader</mat-hint>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Strength</mat-label>
+              <input matInput inputmode="decimal" [(ngModel)]="lora.strength" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>New node id</mat-label>
+              <input matInput [(ngModel)]="lora.nodeId" [placeholder]="'lora_' + (item.name || 'option')" />
+            </mat-form-field>
+            <button mat-stroked-button type="button" (click)="addLora(item)">
+              + Add LoRA
+            </button>
+          } @else {
+            <p class="hint">
+              Use a bool or enum param (with values) to attach a LoRA to a value.
+            </p>
+          }
+        </div>
+
+        <mat-form-field class="full">
+          <mat-label>Advanced JSON</mat-label>
+          <textarea
+            matInput
+            class="mono"
+            rows="8"
+            [(ngModel)]="item.advancedText"
+            placeholder="{}"
+          ></textarea>
+        </mat-form-field>
+      </mat-expansion-panel>
+
+      <mat-action-row>
+        <button mat-button type="button" (click)="remove(item)">
+          <mat-icon>delete</mat-icon> Remove param
+        </button>
+      </mat-action-row>
+    </mat-expansion-panel>
+  } @empty {
+    <p class="empty">No params. The workflow runs exactly as stored.</p>
+  }
+</mat-accordion>

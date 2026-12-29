@@ -1,0 +1,19 @@
+<div class="media-container">
+    @if(type() === 'image') {
+        <img role="button" tabindex="0" mat-card-image [src]="source()" alt="generation result"
+            (keydown)="$event.stopPropagation()" (click)="onImageClicked()" />
+    } @else {
+        <video #videoPlayer controls width="100%" height="100%" preload="metadata">
+            <source [src]="source()" />
+            Your browser does not support the video tag.
+        </video>
+    }
+    <div class="actions">
+        <button mat-icon-button (click)="onDownload()">
+            <mat-icon>download</mat-icon>
+        </button>
+        @if(switchEnabled()){
+            <button mat-icon-button (click)="switchClicked.emit()">
+                <mat-icon>flip</mat-icon></button>}
+    </div>
+</div>

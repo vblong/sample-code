@@ -1,0 +1,45 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+h3 {
+  color: var(--mat-sys-primary);
+  font-size: x-large;
+}
+
+mat-card {
+  width: 400px;
+  padding: 20px;
+  display: flex;
+  border: 2px solid var(--mat-sys-primary);
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.full-width {
+  width: 100%;
+}
+
+button {
+  box-shadow: 1px 2px 10px !important;
+}
+
+::ng-deep label.mdc-floating-label.mat-mdc-floating-label {
+  color: var(--mat-sys-primary) !important;
+}
+::ng-deep .mat-mdc-text-field-wrapper.mdc-text-field.mdc-text-field--filled {
+  background-color: transparent;
+}
+
+::ng-deep
+  .mdc-text-field--filled:not(.mdc-text-field--disabled)
+  .mdc-line-ripple::after {
+  border-bottom-color: var(--mat-sys-primary) !important;
+}
+
+::ng-deep
+  .mat-mdc-input-element.mat-mdc-form-field-input-control.mdc-text-field__input {
+  caret-color: var(--mat-sys-primary) !important;
+}

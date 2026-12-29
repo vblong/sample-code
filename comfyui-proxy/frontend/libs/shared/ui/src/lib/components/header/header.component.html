@@ -1,0 +1,58 @@
+<div class="bg-secondary container">
+  <div class="logo">
+    <a [routerLink]="['/']" style="text-decoration: none">
+      <h2 class="color-primary" *ngIf="collapse">Vui AI</h2>
+    </a>
+    <button *ngIf="isAuthenticated" mat-icon-button (click)="onMenuClicked()">
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <div *ngIf="pageTitle" class="page-name">
+      <h4 *ngIf="pageTitle">{{ pageTitle }}</h4>
+    </div>
+  </div>
+
+  <!-- <div class="marquee-container promotion">
+    <h5 class="marquee">
+      Golden weeks from 00:01 Mon 20 Jan, 2025 CEST until 23:59 Fri 31 Jan, 2025
+      CEST. (FREE FOR ALL) All edits cost 0 tokens.
+    </h5>
+  </div> -->
+
+  <div *ngIf="showGuestActions" class="user-navigation guest">
+    <a mat-stroked-button [routerLink]="['/login']" [queryParams]="returnQuery">Log in</a>
+    <a mat-flat-button [routerLink]="['/register']" [queryParams]="returnQuery">Sign up</a>
+  </div>
+
+  <div *ngIf="sessionUserStore.user.isLoggedIn()" class="user-navigation">
+    <h4 class="color-primary">
+      {{ getTotalTokens }}
+    </h4>
+    <mat-icon
+      [matTooltip]="getTokenTooltip"
+      #tooltip="matTooltip"
+      (click)="tooltip.show()"
+      >paid</mat-icon
+    >
+
+    <button mat-icon-button [matTooltip]="'Get tokens'" (click)="onPricing()">
+      <mat-icon color="primary">shopping_cart</mat-icon>
+    </button>
+    <button
+      *ngIf="sessionUserStore.user().role === 'admin'"
+      mat-icon-button
+      [matTooltip]="'Management'"
+      (click)="onAdmin()"
+    >
+      <mat-icon color="primary">settings</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      [matTooltip]="'Logout'"
+      aria-label="Example icon button with a open in new tab icon"
+      (click)="onLogout()"
+    >
+      <mat-icon color="primary">logout</mat-icon>
+    </button>
+  </div>
+</div>

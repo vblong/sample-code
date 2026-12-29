@@ -1,0 +1,58 @@
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.hint {
+  opacity: 0.7;
+  margin: 0 0 12px;
+}
+
+.empty {
+  opacity: 0.6;
+}
+
+h4 {
+  margin: 16px 0 6px;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+
+  mat-form-field {
+    width: 200px;
+
+    &.wide {
+      width: 320px;
+    }
+  }
+}
+
+.pick {
+  align-items: flex-start;
+}
+
+.full {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.advanced {
+  margin-top: 16px;
+}
+
+textarea.mono {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 13px;
+}
+
+.warn {
+  color: var(--mat-sys-error, #b3261e);
+  font-size: 12px;
+  margin: 0 8px;
+}

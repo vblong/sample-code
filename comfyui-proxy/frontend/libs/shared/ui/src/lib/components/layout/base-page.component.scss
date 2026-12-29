@@ -1,0 +1,106 @@
+@use 'index' as shared;
+
+.body {
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+  overflow: hidden; /* Prevent scrolling on the whole container */
+  background-color: var(--mat-sys-surface-container);
+}
+.sticky-header {
+  position: sticky;
+}
+
+.fixed-header {
+  position: fixed;
+  width: 100%;
+}
+
+.editor-layout {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  padding: 3.125rem 0rem 3.75rem 0rem;
+  justify-content: space-around;
+  overflow: auto;
+}
+
+.gallery-layout {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  padding: 3.125rem 0rem 3.75rem 0px;
+}
+
+.main-content {
+  @include shared.flex-center-top;
+  width: 100%;
+  padding: 3.125rem 0.625rem 0.625rem 0.625rem;
+  overflow: auto;
+  .wrapper {
+    width: 100%;
+    &.fixed {
+      width: 80rem;
+    }
+
+    .hint {
+      a,
+      p {
+        color: var(--mat-sys-primary) !important;
+      }
+      p {
+        background-color: var(--mat-sys-surface-container-high);
+        padding: 10px;
+        border-radius: 15px;
+      }
+    }
+  }
+
+  &.flex-center {
+    @include shared.flex-center;
+  }
+}
+
+.generate-button {
+  @include shared.flex-center;
+
+  margin-top: 0.625rem;
+  border-radius: 0.9375rem;
+  padding: 0.625rem 0.3125rem;
+  height: 5rem;
+  margin-bottom: 0rem;
+
+  button {
+    flex: 3;
+    width: 100%;
+    height: 80%;
+    font-size: large;
+  }
+  .sub-button {
+    flex: 1;
+    @include shared.flex-center;
+    text-align: center;
+  }
+}
+
+:host ::ng-deep {
+  .mat-form-field-appearance-outline .mat-form-field-outline,
+  .mat-mdc-form-field.mat-focused .mat-mdc-select-arrow,
+  .mat-mdc-select-arrow,
+  .mat-mdc-form-field-infix mat-label {
+    color: var(--mat-sys-primary);
+  }
+
+  .mdc-text-field--filled:not(.mdc-text-field--disabled)
+    .mdc-line-ripple::after {
+    border-bottom-color: var(--mat-sys-primary);
+  }
+
+  .mdc-button__label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+  }
+}

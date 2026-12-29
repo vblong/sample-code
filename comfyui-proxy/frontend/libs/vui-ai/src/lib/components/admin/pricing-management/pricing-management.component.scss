@@ -1,0 +1,60 @@
+.container {
+  padding: 10px;
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .table {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .position {
+    display: inline-block;
+    min-width: 20px;
+    opacity: 0.7;
+  }
+
+  .actions {
+    text-align: right;
+  }
+
+  .hint {
+    margin: 4px 0 0;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  .empty {
+    opacity: 0.6;
+    margin: 16px 0;
+  }
+
+  .problem {
+    color: var(--mat-sys-error, #b3261e);
+    margin: 4px 0 0;
+  }
+
+  .settings {
+    margin-top: 24px;
+
+    .settings-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+
+      mat-form-field {
+        width: 200px;
+      }
+    }
+  }
+
+  code {
+    font-size: 13px;
+  }
+}

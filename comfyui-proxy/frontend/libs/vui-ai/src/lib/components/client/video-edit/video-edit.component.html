@@ -1,0 +1,67 @@
+<div class="container grid" [class.mobile]="mobile$ | async">
+        <div class="options" [class.col-6]="(mobile$ | async) === false" [class.col-12]="mobile$ | async"
+            [class.mobile]="mobile$ | async">
+            <mat-chip>Image to video</mat-chip>
+            <div class="upload">
+                <h4>Upload image</h4>
+                <vui-image-uploader (imageChanged)="onImageUploaded($event)"></vui-image-uploader>
+                <h5>The image will be the first frame of the video</h5>
+            </div>
+            <div class="task">
+                <h4>Task</h4>
+                <vui-flat-radio-button [buttons]="generationTasks"></vui-flat-radio-button>
+            </div>
+            <div class="mode">
+                <h4>Mode</h4>
+                <vui-flat-radio-button [buttons]="generationModes"
+                    (valueChanged)="onModeChanged($event)"></vui-flat-radio-button>
+            </div>
+            <!-- <div class="aspect-ratio">
+                <h4>Aspect-ratio</h4>
+                <vui-flat-radio-button [buttons]="generationAspectRatios"
+                    (valueChanged)="onAspectRatioChanged($event)"></vui-flat-radio-button>
+            </div>-->
+            <div class="duration">
+                <h4>Duration</h4>
+                <vui-flat-radio-button [buttons]="generationDurations" (valueChanged)="onDurationChanged($event)">
+                </vui-flat-radio-button>
+            </div>
+            <!-- <div class="resolution">
+                <h4>Resolution</h4>
+                <vui-flat-radio-button [buttons]="generationResolution" (valueChanged)="onResolutionChanged($event)">
+                </vui-flat-radio-button>
+            </div> -->
+
+            <div class="quality">
+                <h4>Quality</h4>
+                <vui-flat-radio-button [buttons]="generationQuality"
+                    (valueChanged)="onQualityChanged($event)"></vui-flat-radio-button>
+            </div>
+        </div>
+        <div class="media" [class.col-6]="(mobile$ | async) === false" [class.col-12]="mobile$ | async"
+            [class.mobile]="mobile$ | async">
+            <h4>Result</h4>
+            <div class="result">
+                @if(orderResultPresignedUrl) {
+                    <vui-media-viewer [type]="'video'" [source]="orderResultPresignedUrl">
+                    </vui-media-viewer>
+                } @else {
+                    <h5>{{ resultHint }}</h5>
+                }
+            </div>
+        </div>
+    </div>
+<div class="video-generate-actions">
+    @if (generateHint.length) {
+        <div class="hint"><p [innerHTML]="generateHint"></p></div>
+    }
+    <div class="generate-button">
+        <button [disabled]="!canGenerate" mat-stroked-button (click)="onGenerate()">
+            {{ generateButtonText }}
+            @if (orderId && orderGenerating) {
+                <mat-spinner [diameter]="30" class="loading-icon"></mat-spinner>
+            }
+        </button>
+        <div class="sub-button"><h4>{{ generateSubButtonText }}</h4></div>
+    </div>
+</div>

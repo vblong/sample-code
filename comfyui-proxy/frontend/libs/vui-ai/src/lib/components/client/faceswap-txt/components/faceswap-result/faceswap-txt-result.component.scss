@@ -1,0 +1,21 @@
+.result-image-container {
+  height: 300px;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 2px dashed var(--mat-sys-on-surface);
+
+  img:hover {
+    cursor: pointer;
+  }
+
+  @media (max-width: 500px) {
+    margin-top: 0px;
+  }
+}
+
+.result-tools {
+  display: flex;
+  justify-content: center;
+}

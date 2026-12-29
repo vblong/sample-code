@@ -1,0 +1,94 @@
+<div class="tools-container">
+  <div class="tools">
+    <div *ngIf="imageUrl" class="tool-wrapper">
+      <button
+        mat-icon-button
+        [matTooltip]="'Remove Image'"
+        (click)="removeImage()"
+        (touchstart)="removeImage()"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    </div>
+    <div class="tool-wrapper">
+      <button
+        mat-icon-button
+        [matTooltip]="'Delete selection'"
+        (click)="onUnmask()"
+        (touchstart)="onUnmask()"
+      >
+        <mat-icon>deselect</mat-icon>
+      </button>
+    </div>
+    <div class="tool-wrapper">
+      <button
+        [class.active]="eraserMode"
+        mat-icon-button
+        [matTooltip]="'Eraser'"
+        (click)="onEraser()"
+        (touchstart)="onEraser()"
+      >
+        <mat-icon [svgIcon]="'eraser'"></mat-icon>
+      </button>
+    </div>
+    <div class="tool-wrapper">
+      <button
+        [class.active]="!eraserMode"
+        mat-icon-button
+        [matTooltip]="'Brush'"
+        (click)="onBrush()"
+        (touchstart)="onBrush()"
+      >
+        <mat-icon>brush</mat-icon>
+      </button>
+    </div>
+    <div class="tool-wrapper">
+      <button
+        mat-icon-button
+        [matTooltip]="'Setting'"
+        (click)="onSetting()"
+        (touchstart)="onSetting()"
+      >
+        <mat-icon>tune</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="customization-container">
+  <mat-accordion>
+    <mat-expansion-panel [expanded]="customizationOpen">
+      <vui-customization></vui-customization>
+    </mat-expansion-panel>
+  </mat-accordion>
+</div>
+<div
+  #drawContainer
+  class="upload-container"
+  [class.dragging]="isDragging"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+  (click)="triggerFileInput()"
+  (keydown)="handleKeydown($event)"
+  tabindex="0"
+>
+  <p *ngIf="!imageUrl">Drag and drop an image here, or click to select one.</p>
+  <input
+    type="file"
+    accept="image/*"
+    (change)="onFileSelected($event)"
+    #fileInput
+    hidden
+  />
+  <img #img [src]="imageUrl" [class.hidden]="!imageUrl" alt="Upload image" />
+  <canvas
+    #maskElement
+    style="z-index: 99999; touch-action: none"
+    (mousedown)="startDrawing($event)"
+    (mousemove)="onMove($event)"
+    (mouseup)="stopDrawing()"
+    (mouseleave)="stopDrawing()"
+    [style.top]="top"
+    [style.left]="left"
+  ></canvas>
+</div>

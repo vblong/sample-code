@@ -1,0 +1,128 @@
+<div class="container">
+  <a mat-stroked-button routerLink="/admin/workflows/new">+ Create</a>
+  <a mat-button routerLink="/admin/node-classes">Allowed node classes</a>
+
+  @if (loading()) {
+    <mat-spinner diameter="32"></mat-spinner>
+  }
+
+  <div class="filters">
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-label>Search</mat-label>
+      <input
+        matInput
+        type="search"
+        placeholder="Key"
+        [ngModel]="filters().search"
+        (ngModelChange)="onSearch($event)"
+        (change)="syncAddress()"
+      />
+    </mat-form-field>
+
+    <mat-form-field class="filter" subscriptSizing="dynamic">
+      <mat-label>Active version</mat-label>
+      <mat-select
+        [value]="filters().status"
+        (selectionChange)="setStatus($event.value)"
+      >
+        <mat-option value="">All</mat-option>
+        @for (option of statusOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (filtering()) {
+      <button mat-button type="button" class="clear" (click)="clearFilters()">
+        Clear filters
+      </button>
+    }
+  </div>
+
+  @if (workflows().length) {
+    <p class="count muted">
+      @if (filtering()) {
+        Showing {{ rows().length }} of {{ workflows().length }} workflows
+      } @else {
+        {{ workflows().length }} workflows
+      }
+    </p>
+  }
+
+  <table
+    mat-table
+    matSort
+    [dataSource]="rows()"
+    [matSortActive]="sort().active"
+    [matSortDirection]="sort().direction"
+    (matSortChange)="onSort($event)"
+    class="mat-elevation-z8"
+  >
+    <ng-container matColumnDef="key">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="key">Key</th>
+      <td mat-cell *matCellDef="let element">{{ element.key }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="status">Active version</th>
+      <td mat-cell *matCellDef="let element">
+        @if (element.activeVersion !== null) {
+          v{{ element.activeVersion }}
+        } @else {
+          <span class="inactive">none (not used by orders)</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="latestVersion">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="latestVersion">Latest version</th>
+      <td mat-cell *matCellDef="let element">v{{ element.latestVersion }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let element">
+        <div class="action-buttons">
+          <a
+            mat-icon-button
+            [routerLink]="['/admin/workflows/edit', element.key]"
+            aria-label="Edit workflow"
+          >
+            <mat-icon>edit</mat-icon>
+          </a>
+          <button
+            mat-icon-button
+            type="button"
+            aria-label="Duplicate workflow"
+            matTooltip="Duplicate"
+            (click)="onDuplicate(element)"
+          >
+            <mat-icon>content_copy</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            aria-label="Delete workflow"
+            (click)="onDelete(element)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+
+  @if (!loading() && !workflows().length) {
+    <p class="empty">No workflows yet.</p>
+  } @else if (workflows().length && !rows().length) {
+    <p class="empty">
+      No workflow matches the filters.
+      <button mat-button type="button" class="clear-empty" (click)="clearFilters()">
+        Clear filters
+      </button>
+    </p>
+  }
+</div>

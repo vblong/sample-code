@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<form (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    @if (data.description) {
+      <p class="description">{{ data.description }}</p>
+    }
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>{{ data.label }}</mat-label>
+      <input
+        matInput
+        name="value"
+        autocomplete="off"
+        cdkFocusInitial
+        [ngModel]="value()"
+        (ngModelChange)="onValueChange($event)"
+        [disabled]="busy()"
+      />
+      <mat-hint [class.problem]="problem()">{{ hint() }}</mat-hint>
+    </mat-form-field>
+
+    @if (data.select; as select) {
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>{{ select.label }}</mat-label>
+        <mat-select
+          name="select"
+          [value]="selected()"
+          (selectionChange)="selected.set($event.value)"
+          [disabled]="busy()"
+        >
+          @for (option of select.options; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+        @if (select.hint) {
+          <mat-hint>{{ select.hint }}</mat-hint>
+        }
+      </mat-form-field>
+    }
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    @if (busy()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    }
+    <button mat-button type="button" [disabled]="busy()" (click)="onCancel()">
+      Cancel
+    </button>
+    <button mat-flat-button type="submit" [disabled]="!!problem() || busy()">
+      Duplicate
+    </button>
+  </mat-dialog-actions>
+</form>

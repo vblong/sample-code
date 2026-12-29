@@ -1,0 +1,38 @@
+<div class="generate-container">
+    <div class="customization-container">
+      <lib-generate-options></lib-generate-options>
+    </div>
+    <div #resultContainer class="result-container">
+      <lib-generate-results
+        (resultBeingFetched)="onResultBeingFetched($event)"
+        (lightBoxRequested)="openLightbox($event)"
+      ></lib-generate-results>
+      <div class="generate-button-container">
+        <h4>25 tokens</h4>
+        <div class="buttons">
+          <button
+            *ngIf="!notEnoughToken"
+            class="generate-button"
+            mat-stroked-button
+            [disabled]="generating"
+            (click)="onGenerate()"
+          >
+            <span>{{ buttonText }}</span>
+            <ng-container *ngIf="generating">
+              <mat-spinner [diameter]="30" class="loading-icon"></mat-spinner>
+            </ng-container>
+          </button>
+          <h4 *ngIf="notEnoughToken">Not enough tokens</h4>
+          <a *ngIf="notEnoughToken" class="color-primary" routerLink="/pricing"
+            >Buy more tokens</a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+<vui-light-box
+  [imageSrc]="lightBoxImage"
+  [isOpen]="isLightboxOpen"
+  (close)="closeLightbox()"
+></vui-light-box>

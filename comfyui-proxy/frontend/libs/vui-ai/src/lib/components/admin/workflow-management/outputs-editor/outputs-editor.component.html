@@ -1,0 +1,80 @@
+<div class="toolbar">
+  <button mat-stroked-button type="button" (click)="add()">+ Add output</button>
+  <button
+    mat-stroked-button
+    type="button"
+    [disabled]="!nodes().length"
+    matTooltip="Adds one output per Save Image / Video Combine node. Replaces the list."
+    (click)="detect()"
+  >
+    Detect from graph
+  </button>
+</div>
+
+<p class="hint">
+  An output is a result file the user receives. Use a node that saves to the
+  output folder (Save Image, Video Combine). Preview Image nodes write to a temp
+  folder and are skipped. The first <b>final</b> image or video is the one shown
+  to the user.
+</p>
+
+@for (output of outputs(); track $index; let i = $index) {
+  <div class="row">
+    <mat-form-field class="name">
+      <mat-label>Name</mat-label>
+      <input matInput [(ngModel)]="output.name" placeholder="image" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Kind</mat-label>
+      <mat-select [(ngModel)]="output.kind">
+        @for (kind of kinds; track kind) {
+          <mat-option [value]="kind">{{ kind }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="node">
+      <mat-label>Node</mat-label>
+      <mat-select [(ngModel)]="output.node">
+        @for (id of nodes(); track id) {
+          <mat-option [value]="id">{{ label(id) }}</mat-option>
+        }
+      </mat-select>
+      @if (output.node && !hasNode(output.node)) {
+        <mat-hint class="warn">Node "{{ output.node }}" is not in the graph</mat-hint>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Role</mat-label>
+      <mat-select [(ngModel)]="output.role">
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ role }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-checkbox
+      [(ngModel)]="output.multiple"
+      matTooltip="Collect every file of the node instead of only the first"
+      >Multiple</mat-checkbox
+    >
+    <mat-checkbox
+      [(ngModel)]="output.optional"
+      matTooltip="The order still succeeds if this node produced no file"
+      >Optional</mat-checkbox
+    >
+
+    <button
+      mat-icon-button
+      type="button"
+      aria-label="Remove output"
+      (click)="remove(i)"
+    >
+      <mat-icon>delete</mat-icon>
+    </button>
+  </div>
+} @empty {
+  <p class="empty">No outputs yet. A workflow needs at least one.</p>
+}

@@ -1,0 +1,86 @@
+<div class="container">
+  <p class="hint">
+    ComfyUI runs whatever graph it is given, so a workflow can only use the node
+    classes listed here. The built-in list comes with the app; allow a class
+    here after you installed its custom node on the ComfyUI machine, without a
+    deploy. Only allow nodes you trust: some can run code or read files there.
+  </p>
+
+  <div class="toolbar">
+    <button mat-stroked-button type="button" (click)="onAllow()">
+      + Allow a node class
+    </button>
+    <a mat-button routerLink="/admin/workflows">Back to workflows</a>
+    @if (loading()) {
+      <mat-spinner diameter="24"></mat-spinner>
+    }
+  </div>
+
+  @if (list(); as nodes) {
+    <h3>Allowed in the app ({{ nodes.custom.length }})</h3>
+
+    <table mat-table [dataSource]="nodes.custom" class="mat-elevation-z8">
+      <ng-container matColumnDef="className">
+        <th mat-header-cell *matHeaderCellDef>Node class</th>
+        <td mat-cell *matCellDef="let item" class="mono">{{ item.className }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td mat-cell *matCellDef="let item">{{ kindLabel(item.loaderKind) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="note">
+        <th mat-header-cell *matHeaderCellDef>Note</th>
+        <td mat-cell *matCellDef="let item">{{ item.note }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="added">
+        <th mat-header-cell *matHeaderCellDef>Allowed</th>
+        <td mat-cell *matCellDef="let item">
+          {{ item.createdAt | date: 'yyyy-MM-dd HH:mm' }}
+          @if (item.createdBy !== null) {
+            <span class="muted">by user {{ item.createdBy }}</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let item">
+          <button
+            mat-icon-button
+            type="button"
+            aria-label="Remove node class"
+            (click)="onRemove(item)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    @if (!nodes.custom.length) {
+      <p class="empty">No node class was allowed in the app yet.</p>
+    }
+
+    @if (nodes.fromEnvironment.length) {
+      <h3>From the server configuration ({{ nodes.fromEnvironment.length }})</h3>
+      <p class="hint">
+        Set with <code>APP_COMFY_EXTRA_NODE_CLASSES</code>; they cannot be changed here.
+      </p>
+      <p class="names mono">{{ nodes.fromEnvironment.join(', ') }}</p>
+    }
+
+    <mat-expansion-panel class="built-in">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Built in ({{ nodes.builtIn.length }})</mat-panel-title>
+        <mat-panel-description>Always allowed, part of the app</mat-panel-description>
+      </mat-expansion-panel-header>
+      <p class="names mono">{{ nodes.builtIn.join(', ') }}</p>
+    </mat-expansion-panel>
+  }
+</div>

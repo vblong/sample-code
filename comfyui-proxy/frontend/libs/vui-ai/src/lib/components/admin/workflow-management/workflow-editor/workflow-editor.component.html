@@ -1,0 +1,226 @@
+<div class="container">
+  <div class="header">
+    <a mat-icon-button routerLink="/admin/workflows" aria-label="Back to workflows">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <h2>{{ isNew() ? 'New workflow' : key() }}</h2>
+    @if (loadedVersion() !== null) {
+      <span class="badge">editing version {{ loadedVersion() }}</span>
+    }
+    <span class="spacer"></span>
+    @if (!isNew()) {
+      <button mat-stroked-button type="button" (click)="onDeleteWorkflow()">
+        <mat-icon>delete</mat-icon> Delete workflow
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <mat-spinner diameter="32"></mat-spinner>
+  }
+
+  <div class="general">
+    @if (isNew()) {
+      <mat-form-field>
+        <mat-label>Key</mat-label>
+        <input matInput [(ngModel)]="key" placeholder="qwen-image-edit" />
+        <mat-hint>
+          @if (key() && !keyValid()) {
+            Lowercase letters, digits, - and _, starting with a letter
+          } @else {
+            The name of the workflow. Cannot be changed later.
+          }
+        </mat-hint>
+      </mat-form-field>
+    }
+
+    <mat-form-field class="providers">
+      <mat-label>Server side values</mat-label>
+      <mat-select [(ngModel)]="contextProviders" multiple>
+        @for (provider of contextProviderOptions; track provider) {
+          <mat-option [value]="provider">{{ provider }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>
+        Backend code that fills server params (order-datas: checkpointName,
+        positivePrompt, negativePrompt)
+      </mat-hint>
+    </mat-form-field>
+  </div>
+
+  <mat-tab-group animationDuration="0ms">
+    <mat-tab label="Graph">
+      <div class="tab">
+        <mat-expansion-panel class="import">
+          <mat-expansion-panel-header>
+            <mat-panel-title>Import from ComfyUI</mat-panel-title>
+            <mat-panel-description>
+              Paste a "Save (API Format)" export
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <lib-workflow-import-panel
+            [workflowKey]="isNew() ? null : key()"
+            (imported)="onImported($event)"
+          />
+        </mat-expansion-panel>
+
+        <mat-form-field class="full">
+          <mat-label>Graph (JSON, node id → node)</mat-label>
+          <textarea
+            matInput
+            class="mono"
+            rows="18"
+            [(ngModel)]="graphText"
+            placeholder="Import a ComfyUI export above, or paste the stored graph"
+          ></textarea>
+          @if (graphError(); as message) {
+            <mat-hint class="warn">{{ message }}</mat-hint>
+          } @else if (nodeCount()) {
+            <mat-hint>{{ nodeCount() }} nodes</mat-hint>
+          }
+        </mat-form-field>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Params ({{ paramItems().length }})">
+      <div class="tab">
+        <lib-workflow-params-editor [(items)]="paramItems" [graph]="graph()" />
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Outputs ({{ outputs().length }})">
+      <div class="tab">
+        <lib-workflow-outputs-editor [(outputs)]="outputs" [graph]="graph()" />
+      </div>
+    </mat-tab>
+
+    @if (!isNew()) {
+      <mat-tab label="Test">
+        <div class="tab">
+          <lib-workflow-test-panel
+            [workflowKey]="key()"
+            [version]="canTest() ? loadedVersion() : null"
+            [items]="paramItems()"
+          />
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Versions">
+        <div class="tab">
+          @if (detail(); as workflow) {
+            <table mat-table [dataSource]="workflow.versions" class="mat-elevation-z2">
+              <ng-container matColumnDef="version">
+                <th mat-header-cell *matHeaderCellDef>Version</th>
+                <td mat-cell *matCellDef="let v">
+                  {{ v.version }}
+                  @if (v.version === loadedVersion()) {
+                    <span class="badge">in editor</span>
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let v">
+                  @if (v.isActive) {
+                    <span class="badge active">active</span>
+                  } @else {
+                    inactive
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="note">
+                <th mat-header-cell *matHeaderCellDef>Note</th>
+                <td mat-cell *matCellDef="let v">{{ v.note }}</td>
+              </ng-container>
+              <ng-container matColumnDef="createdAt">
+                <th mat-header-cell *matHeaderCellDef>Created</th>
+                <td mat-cell *matCellDef="let v">
+                  {{ v.createdAt | date: 'medium' }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let v">
+                  <div class="action-buttons">
+                    <button mat-stroked-button type="button" (click)="onOpenVersion(v.version)">
+                      Open
+                    </button>
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="v.isActive"
+                      (click)="onActivate(v.version)"
+                    >
+                      Activate
+                    </button>
+                    <button
+                      mat-icon-button
+                      type="button"
+                      aria-label="Delete version"
+                      [disabled]="v.isActive"
+                      (click)="onDeleteVersion(v.version)"
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="versionColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: versionColumns"></tr>
+            </table>
+          }
+        </div>
+      </mat-tab>
+    }
+  </mat-tab-group>
+
+  <div class="footer">
+    <mat-form-field class="note">
+      <mat-label>Note for this version</mat-label>
+      <input matInput [(ngModel)]="note" placeholder="what changed" />
+    </mat-form-field>
+    <mat-checkbox [(ngModel)]="activate">Activate after saving</mat-checkbox>
+    <button mat-stroked-button type="button" (click)="validate()">Validate</button>
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="saving() || (isNew() && !keyValid())"
+      (click)="save()"
+    >
+      {{ isNew() ? 'Create workflow' : 'Save as new version' }}
+    </button>
+    @if (saving()) {
+      <mat-spinner diameter="24"></mat-spinner>
+    }
+  </div>
+
+  @if (validMessage(); as message) {
+    <p class="success">{{ message }}</p>
+  }
+  @if (errors().length) {
+    <div class="errors">
+      <b>Fix before saving:</b>
+      <ul>
+        @for (error of errors(); track $index) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+      @if (disallowedClasses().length) {
+        <div class="allow">
+          <span>Allow the node classes you installed and trust:</span>
+          @for (name of disallowedClasses(); track name) {
+            <button
+              mat-stroked-button
+              type="button"
+              [attr.data-allow]="name"
+              (click)="onAllowClass(name)"
+            >
+              Allow {{ name }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

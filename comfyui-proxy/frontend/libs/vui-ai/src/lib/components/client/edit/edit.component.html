@@ -1,0 +1,60 @@
+<div class="container">
+    <div class="ctn">
+      <vui-image-loader [inputMask]="maskBase64SAM" [inputBlob]="improveBlobUrl"
+        (imageSizeChanged)="onImageSizeChanged($event)" (imageChanged)="onImageBase64($event)"
+        (maskChanged)="onMaskBase64($event)"></vui-image-loader>
+      <div class="tools">
+        <div class="buttons">
+          <button class="generate-button" [disabled]="
+              status.isFinetune ||
+              status.isEditing ||
+              imageBase64.length === 0 ||
+              notEnoughToken
+            " mat-stroked-button (click)="onEdit()" [matTooltip]="'Costs ' + systemStore.img2ImgCost() + ' tokens'">
+            <span *ngIf="
+                notEnoughToken && !status.isFinetune && !status.isEditing;
+                else showButtonText
+              ">Not enough tokens</span>
+            <ng-template #showButtonText>
+              <span>{{ buttonText }}</span>
+            </ng-template>
+            <mat-spinner *ngIf="status.isFinetune || status.isEditing" [diameter]="30"
+              class="loading-icon"></mat-spinner>
+          </button>
+          <a class="color-primary" *ngIf="notEnoughToken" [routerLink]="'/pricing'">Buy more tokens</a>
+        </div>
+        <div class="additional-info">
+          <h5>
+            {{ customizationStore.generator().tokenCost }}
+            {{
+              customizationStore.generator().tokenType === 'free'
+                ? ''
+                : 'premium'
+            }}
+            tokens
+          </h5>
+          <h5>Mode: {{ customizationStore.generator().label }}</h5>
+        </div>
+      </div>
+    </div>
+    <div class="ctn" id="result">
+      <div class="result-image-container">
+        <img role="button" tabindex="0" #generatedImage style="max-width: 100%; max-height: 100%"
+          [class.transparent]="blobUrl === null" [src]="blobUrl" alt="Generated Image" (click)="openLightbox(blobUrl)"
+          (keydown)="$event.stopPropagation()" />
+        <h5 *ngIf="!blobUrl" style="text-align: center">
+          Result will appear here. Generation can take from 30 seconds up to 5
+          minutes
+        </h5>
+      </div>
+      <div *ngIf="blobUrl" class="result-tools-container">
+        <button mat-icon-button (click)="onImprove()" [matTooltip]="'Use this picture'">
+          <mat-icon>add_photo_alternate</mat-icon>
+        </button>
+        <button mat-icon-button [matTooltip]="'Download'" (click)="onDownload()">
+          <mat-icon>download</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+<vui-light-box [imageSrc]="selectedImage" [isOpen]="isLightboxOpen" (close)="closeLightbox()"></vui-light-box>

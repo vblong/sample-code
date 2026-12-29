@@ -1,0 +1,71 @@
+:host {
+  width: 100%;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+.faceupload-container {
+  .result-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    gap: 20px;
+    .cropped-image {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 200px;
+      height: 200px;
+      border: 2px dashed var(--mat-sys-on-surface);
+      h5 {
+        text-align: center;
+      }
+      img {
+        max-height: 100%;
+        max-width: 100%;
+      }
+    }
+    .tools-container {
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      button {
+        align-self: flex-end;
+
+        mat-icon {
+          color: var(--mat-sys-primary);
+        }
+
+        &.active {
+          border: 1px solid var(--mat-sys-primary);
+        }
+      }
+      .tools {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-direction: row;
+        align-self: flex-end;
+
+        @media (max-width: 500px) {
+          align-self: center;
+        }
+
+        .tool-wrapper {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+      }
+    }
+  }
+}

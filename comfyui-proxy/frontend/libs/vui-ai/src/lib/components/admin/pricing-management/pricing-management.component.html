@@ -1,0 +1,162 @@
+<div class="container">
+  <div class="header-row">
+    <h3>Coin bundles</h3>
+    <button mat-stroked-button type="button" (click)="onCreate()">
+      + New bundle
+    </button>
+  </div>
+  <p class="hint">
+    The pricing page and checkout read these. A price is stored in cents, so
+    what the provider charges never rounds. Use the arrows to set the order users
+    see.
+  </p>
+
+  @if (loading()) {
+    <mat-spinner diameter="32"></mat-spinner>
+  }
+
+  @if (bundles().length) {
+    <table mat-table [dataSource]="bundles()" class="table">
+      <ng-container matColumnDef="order">
+        <th mat-header-cell *matHeaderCellDef>Order</th>
+        <td mat-cell *matCellDef="let bundle; let i = index">
+          <span class="position">{{ i + 1 }}</span>
+          <button
+            mat-icon-button
+            type="button"
+            aria-label="Move up"
+            [disabled]="i === 0 || saving()"
+            (click)="move(i, -1)"
+          >
+            <mat-icon>arrow_upward</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            aria-label="Move down"
+            [disabled]="i === bundles().length - 1 || saving()"
+            (click)="move(i, 1)"
+          >
+            <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let bundle">{{ bundle.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="code">
+        <th mat-header-cell *matHeaderCellDef>Code</th>
+        <td mat-cell *matCellDef="let bundle">
+          <code>{{ bundle.code }}</code>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="price">
+        <th mat-header-cell *matHeaderCellDef>Price</th>
+        <td mat-cell *matCellDef="let bundle">
+          {{ bundle.priceCents / 100 | currency: bundle.currency }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="tokens">
+        <th mat-header-cell *matHeaderCellDef>Tokens</th>
+        <td mat-cell *matCellDef="let bundle">
+          {{ bundle.tokens | number }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="active">
+        <th mat-header-cell *matHeaderCellDef>Active</th>
+        <td mat-cell *matCellDef="let bundle">
+          <mat-slide-toggle
+            [ngModel]="bundle.isActive"
+            (ngModelChange)="onActiveChange(bundle, $event)"
+            [attr.aria-label]="'Active: ' + bundle.name"
+          ></mat-slide-toggle>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let bundle" class="actions">
+          <button
+            mat-icon-button
+            type="button"
+            aria-label="Edit"
+            (click)="onEdit(bundle)"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            aria-label="Deactivate"
+            [disabled]="!bundle.isActive"
+            (click)="onDeactivate(bundle)"
+          >
+            <mat-icon>block</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  } @else if (!loading()) {
+    <p class="empty">
+      No bundles yet. Create one so users can buy tokens.
+    </p>
+  }
+
+  <mat-card class="settings">
+    <mat-card-header>
+      <mat-card-title>Free tokens</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p class="hint">
+        The daily refill replaces a user's free tokens once a day; the signup
+        bonus is what a new account starts with. Both apply without a deploy.
+      </p>
+      <div class="settings-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Daily free tokens</mat-label>
+          <input
+            matInput
+            type="number"
+            min="0"
+            step="1"
+            [ngModel]="freeTokens()"
+            (ngModelChange)="freeTokens.set($event)"
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Signup bonus</mat-label>
+          <input
+            matInput
+            type="number"
+            min="0"
+            step="1"
+            [ngModel]="signupBonus()"
+            (ngModelChange)="signupBonus.set($event)"
+          />
+        </mat-form-field>
+      </div>
+      @if (settingsProblem(); as message) {
+        <p class="problem">{{ message }}</p>
+      }
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="!!settingsProblem() || savingSettings()"
+        (click)="saveSettings()"
+      >
+        Save
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

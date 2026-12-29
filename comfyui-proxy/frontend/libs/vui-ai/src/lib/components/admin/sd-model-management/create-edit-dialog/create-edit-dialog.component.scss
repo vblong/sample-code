@@ -1,0 +1,9 @@
+mat-form-field {
+  &.full-width {
+    width: 100%;
+  }
+}
+.row {
+  display: flex;
+  gap: 10px;
+}

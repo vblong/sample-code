@@ -1,0 +1,103 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+<form (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Name</mat-label>
+      <input
+        matInput
+        name="name"
+        autocomplete="off"
+        cdkFocusInitial
+        maxlength="120"
+        [ngModel]="form().name"
+        (ngModelChange)="set('name', $event)"
+        [disabled]="busy()"
+      />
+      <mat-hint>What users see on the pricing page, e.g. Starter.</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Code</mat-label>
+      <input
+        matInput
+        name="code"
+        autocomplete="off"
+        maxlength="64"
+        [ngModel]="form().code"
+        (ngModelChange)="set('code', $event)"
+        [disabled]="busy()"
+      />
+      <mat-hint>
+        A slug the API and checkout can use instead of the id, e.g. starter.
+      </mat-hint>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Price</mat-label>
+        <input
+          matInput
+          name="price"
+          inputmode="decimal"
+          [ngModel]="form().price"
+          (ngModelChange)="set('price', $event)"
+          [disabled]="busy()"
+        />
+        <span matTextPrefix>$&nbsp;</span>
+        <mat-hint>Dollars, e.g. 5 or 5.99.</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="currency">
+        <mat-label>Currency</mat-label>
+        <input
+          matInput
+          name="currency"
+          maxlength="3"
+          [ngModel]="form().currency"
+          (ngModelChange)="set('currency', $event)"
+          [disabled]="busy()"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tokens</mat-label>
+        <input
+          matInput
+          name="tokens"
+          inputmode="numeric"
+          [ngModel]="form().tokens"
+          (ngModelChange)="set('tokens', $event)"
+          [disabled]="busy()"
+        />
+      </mat-form-field>
+    </div>
+
+    <mat-slide-toggle
+      name="isActive"
+      [ngModel]="form().isActive"
+      (ngModelChange)="set('isActive', $event)"
+      [disabled]="busy()"
+    >
+      Active (shown on the pricing page)
+    </mat-slide-toggle>
+
+    @if (problem(); as message) {
+      <p class="problem">{{ message }}</p>
+    }
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    @if (busy()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    }
+    <button mat-button type="button" [disabled]="busy()" (click)="onCancel()">
+      Cancel
+    </button>
+    <button mat-flat-button type="submit" [disabled]="!!problem() || busy()">
+      Save
+    </button>
+  </mat-dialog-actions>
+</form>

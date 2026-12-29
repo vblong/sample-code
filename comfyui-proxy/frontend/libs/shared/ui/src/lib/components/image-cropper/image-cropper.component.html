@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>Crop image</h2>
+<mat-dialog-content>
+  <div class="cropper-container" #cropperContainer>
+    <img
+      #image
+      [src]="imageSrc"
+      alt="image"
+      class="image"
+      (load)="centerCropRectangle()"
+      [ngStyle]="{ left: imageX + 'px', top: imageY + 'px' }"
+    />
+    <div class="overlay"></div>
+    <div
+      class="crop-rectangle"
+      [ngStyle]="{
+        width: cropWidth + 'px',
+        height: cropHeight + 'px',
+        left: cropX + 'px',
+        top: cropY + 'px'
+      }"
+      (mousedown)="startMove($event)"
+      (touchstart)="startMove($event)"
+    >
+      <div
+        class="resize-handle"
+        (mousedown)="startResize($event)"
+        (touchstart)="startResize($event)"
+      ></div>
+    </div>
+  </div>
+  <canvas #canvas hidden></canvas>
+  <div class="guide">
+    <h4>
+      In order to get the best result, ensure your image contains only 1 face
+      looking at viewer. Image should contain mostly face. Edit your image using
+      our cropping tool
+    </h4>
+  </div>
+  <div class="result-container">
+    <div class="example-images">
+      <h5>Examples</h5>
+      <div class="sample-container">
+        <div class="sample">
+          <img
+            src="assets/images/sample-portrait.svg"
+            class="cropped-image"
+            alt="cropped"
+          />
+          <h5>✅ Good!</h5>
+        </div>
+        <div class="sample">
+          <img
+            src="assets/images/sample-portrait.svg"
+            class="cropped-image"
+            alt="cropped"
+          />
+          <h5>❌ Bad! Face looks away.</h5>
+        </div>
+      </div>
+      <div class="sample-container">
+        <div class="sample">
+          <img
+            src="assets/images/sample-portrait.svg"
+            class="cropped-image"
+            alt="cropped"
+          />
+          <h5>❌ Bad! Too many faces</h5>
+        </div>
+        <div class="sample">
+          <img
+            src="assets/images/sample-portrait.svg"
+            class="cropped-image"
+            alt="cropped"
+          />
+          <h5>❌ Bad! Face too small/unclear face</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-button mat-dialog-close>Close</button>
+  <button mat-button cdkFocusInitial (click)="cropImage()">Crop</button>
+</mat-dialog-actions>

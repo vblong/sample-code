@@ -1,0 +1,114 @@
+<p class="hint">
+  In ComfyUI choose <b>Save (API Format)</b> and paste the JSON below. Nodes get
+  readable ids (from their title) and all links are rewritten. Nothing is saved
+  until you save the workflow.
+</p>
+
+<mat-form-field class="full">
+  <mat-label>ComfyUI export (API format)</mat-label>
+  <textarea
+    matInput
+    class="mono"
+    rows="8"
+    [ngModel]="rawText()"
+    (ngModelChange)="rawText.set($event)"
+    placeholder='{ "1": { "class_type": "CheckpointLoaderSimple", ... } }'
+  ></textarea>
+</mat-form-field>
+
+<div class="actions">
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="busy() || !rawText().trim()"
+    (click)="convert()"
+  >
+    {{ result() ? 'Convert again' : 'Convert' }}
+  </button>
+  @if (busy()) {
+    <mat-spinner diameter="24"></mat-spinner>
+  }
+</div>
+
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}
+
+@if (result(); as imported) {
+  @if (imported.unmatched.length) {
+    <p class="warn">
+      {{ imported.unmatched.length }} node(s) could not be matched to the current
+      version and got new ids: {{ imported.unmatched.join(', ') }}. Check that
+      params and outputs still point at the right nodes.
+    </p>
+  }
+
+  @if (disallowed().length) {
+    <div class="disallowed">
+      <p class="warn">
+        These node classes are not allowed yet, so a workflow that uses them
+        cannot be saved. Allow the ones you installed and trust:
+      </p>
+      <ul>
+        @for (name of disallowed(); track name) {
+          <li>
+            <code>{{ name }}</code>
+            <button mat-stroked-button type="button" (click)="onAllow(name)">
+              Allow
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <h4>Node ids</h4>
+  <p class="hint">
+    Rename a node, then press <b>Apply names</b>. Params, patches and outputs refer
+    to these ids.
+  </p>
+
+  <table class="nodes">
+    <thead>
+      <tr>
+        <th>ComfyUI id</th>
+        <th>Node</th>
+        <th>Our id</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.oldId) {
+        <tr>
+          <td>{{ row.oldId }}</td>
+          <td>
+            {{ row.classType }}
+            @if (row.title) {
+              <span class="title">({{ row.title }})</span>
+            }
+          </td>
+          <td>
+            <input class="id-input" [(ngModel)]="row.newId" />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @for (problem of nameProblems(); track problem) {
+    <p class="error">{{ problem }}</p>
+  }
+
+  <div class="actions">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="busy() || nameProblems().length > 0"
+      (click)="applyNames()"
+    >
+      Apply names
+    </button>
+    <button mat-flat-button type="button" [disabled]="busy()" (click)="use()">
+      Use this graph
+    </button>
+  </div>
+}

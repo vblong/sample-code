@@ -1,0 +1,24 @@
+.option-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+
+  div {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+  }
+}
+.options-prompt-slide {
+  text-align: center;
+}
+
+:host {
+  width: 100%;
+}
+
+.white {
+  color: var(--mat-sys-primary)
+}

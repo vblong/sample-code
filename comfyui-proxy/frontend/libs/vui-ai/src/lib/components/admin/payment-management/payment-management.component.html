@@ -1,0 +1,130 @@
+<div class="container">
+  <h3>Payments</h3>
+  <p class="hint">
+    One row per checkout attempt. Tokens are credited by the provider flow, so
+    this page is read-only; a failed attempt stays next to the completed ones.
+  </p>
+
+  <div class="filters">
+    <mat-form-field class="filter" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Provider</mat-label>
+      <mat-select
+        [value]="provider()"
+        (selectionChange)="provider.set($event.value)"
+      >
+        <mat-option value="">All</mat-option>
+        @for (option of providers; track option) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="filter" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Status</mat-label>
+      <mat-select
+        [value]="status()"
+        (selectionChange)="status.set($event.value)"
+      >
+        <mat-option value="">All</mat-option>
+        @for (option of statuses; track option) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="filter" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>User id</mat-label>
+      <input
+        matInput
+        type="number"
+        min="1"
+        step="1"
+        [ngModel]="userId()"
+        (ngModelChange)="userId.set($event)"
+        (keyup.enter)="applyFilters()"
+      />
+    </mat-form-field>
+
+    <button mat-flat-button type="button" (click)="applyFilters()">
+      Apply
+    </button>
+    @if (hasFilters()) {
+      <button mat-button type="button" (click)="clearFilters()">Clear</button>
+    }
+  </div>
+
+  @if (loading()) {
+    <mat-spinner diameter="32"></mat-spinner>
+  }
+
+  @if (payments().length) {
+    <table mat-table [dataSource]="payments()" class="table">
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>When</th>
+        <td mat-cell *matCellDef="let payment">
+          {{ payment.createdAt | date: 'short' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="userId">
+        <th mat-header-cell *matHeaderCellDef>User</th>
+        <td mat-cell *matCellDef="let payment">{{ payment.userId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="provider">
+        <th mat-header-cell *matHeaderCellDef>Provider</th>
+        <td mat-cell *matCellDef="let payment">{{ payment.provider }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef>Amount</th>
+        <td mat-cell *matCellDef="let payment">
+          {{ payment.amountCents / 100 | currency: payment.currency }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="tokens">
+        <th mat-header-cell *matHeaderCellDef>Tokens</th>
+        <td mat-cell *matCellDef="let payment">
+          {{ payment.tokens | number }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let payment">
+          <span class="badge" [ngClass]="payment.status">
+            {{ payment.status }}
+          </span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    <div class="pager">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="offset() === 0 || loading()"
+        (click)="previous()"
+      >
+        Previous
+      </button>
+      <span class="muted">
+        Showing {{ offset() + 1 }} to {{ offset() + payments().length }}
+      </span>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="!canGoNext() || loading()"
+        (click)="next()"
+      >
+        Next
+      </button>
+    </div>
+  } @else if (!loading()) {
+    <p class="empty">No payments match these filters.</p>
+  }
+</div>

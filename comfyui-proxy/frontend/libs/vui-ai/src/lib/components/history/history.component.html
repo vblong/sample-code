@@ -1,0 +1,15 @@
+<div class="wrapper">
+    <h3>All images and videos are deleted 72 hours after generation</h3>
+    <div class="container">
+      @for(item of items; track item.id){
+        <div class="item-container">
+          <lib-history-item [orderId]="item.id" [order]="item" [showTask]="all"></lib-history-item>
+        </div>
+      }
+    </div>
+    @if(canLoadMore){
+      <button id="loadMoreBtn" mat-stroked-button (click)="onNextPage()">
+        Load more</button>} @if(!canLoadMore) {
+      <h5>You've caught up</h5>
+    }
+  </div>

@@ -1,0 +1,77 @@
+<div #resultContainer class="container">
+    <div class="generate-container">
+      <vui-face-uploader
+        (faceSubmitted)="onFaceChange($event)"
+      ></vui-face-uploader>
+      <div class="pre-data">
+        <mat-form-field style="width: 100%">
+          <mat-label>Generator</mat-label>
+          <mat-select
+            [value]="selectedGeneratorIndex"
+            (selectionChange)="onGeneratorSelected($event)"
+          >
+            @for (generator of generatorList; track generator) {
+            <mat-option [value]="generator.value">{{
+              generator.label
+            }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <lib-generate-options
+        *ngIf="
+          this.generatorList[this.selectedGeneratorIndex].tokenType !== 'free'
+        "
+      ></lib-generate-options>
+    </div>
+
+    <div class="result">
+      <lib-faceswap-result
+        [expectedWidth]="generatorList[selectedGeneratorIndex].width"
+        [expectedHeight]="generatorList[selectedGeneratorIndex].height"
+        [expectedFrom]="'30 seconds'"
+        [expectedTo]="'10 minutes'"
+        (resultBeingFetched)="onResultBeingFetched($event)"
+        (lightBoxRequested)="openLightbox($event)"
+        (statusChanged)="onStatusChanged($event)"
+      ></lib-faceswap-result>
+      <div class="generate-button-container">
+        <div class="buttons">
+          <button
+            *ngIf="!notEnoughToken"
+            class="generate-button"
+            mat-stroked-button
+            [disabled]="generating || notEnoughToken || !faceImage"
+            (click)="onGenerate()"
+          >
+            <span>{{ buttonText.length ? buttonText : 'Generate' }}</span>
+
+            <mat-spinner
+              *ngIf="generating"
+              [diameter]="30"
+              class="loading-icon"
+            ></mat-spinner>
+          </button>
+          <ng-container *ngIf="notEnoughToken">
+            <h4>Not enough tokens</h4>
+            <a class="color-primary" routerLink="/pricing">Buy more tokens</a>
+          </ng-container>
+        </div>
+        <h4>
+          {{ generatorList[selectedGeneratorIndex].tokenCost }}
+          {{
+            generatorList[selectedGeneratorIndex].tokenType === 'free'
+              ? ''
+              : 'premium'
+          }}
+          tokens
+        </h4>
+      </div>
+    </div>
+  </div>
+
+<vui-light-box
+  [imageSrc]="lightBoxImage"
+  [isOpen]="isLightboxOpen"
+  (close)="closeLightbox()"
+></vui-light-box>

@@ -1,0 +1,287 @@
+<div class="container">
+  <p class="hint">
+    Move what you built and tested in one environment (for example dev) to
+    another (for example production) through a file: export it here, then open
+    this page in the other environment and import the file.
+  </p>
+
+  <section>
+    <h3>Export</h3>
+    <p class="hint">
+      Choose what goes into the file. The before/after pictures, who can see a
+      task, and ids are not exported: an imported task starts hidden, and you
+      upload its pictures again.
+    </p>
+
+    @if (loading()) {
+      <mat-spinner diameter="24"></mat-spinner>
+    }
+
+    <div class="groups">
+      <div class="group">
+        <div class="group-head">
+          <h4>Workflows ({{ workflows().length }})</h4>
+          <button mat-button type="button" data-group="workflows" (click)="setAll('workflows', true)">All</button>
+          <button mat-button type="button" (click)="setAll('workflows', false)">None</button>
+        </div>
+        <p class="hint small">The active version is exported, or the latest when none is active.</p>
+        @for (item of workflows(); track item.key) {
+          <mat-checkbox
+            class="choice"
+            [checked]="chosenWorkflows().has(item.key)"
+            (change)="toggleWorkflow(item.key, $event.checked)"
+          >
+            <span class="mono">{{ item.key }}</span>
+            <span class="muted">{{ versionText(item) }}</span>
+          </mat-checkbox>
+        } @empty {
+          <p class="muted">No workflows.</p>
+        }
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <h4>Tasks ({{ tasks().length }})</h4>
+          <button mat-button type="button" (click)="setAll('tasks', true)">All</button>
+          <button mat-button type="button" (click)="setAll('tasks', false)">None</button>
+        </div>
+        @for (item of tasks(); track item.id) {
+          <mat-checkbox
+            class="choice"
+            [checked]="chosenTasks().has(item.id)"
+            (change)="toggleTask(item.id, $event.checked)"
+          >
+            {{ item.name }}
+            <span class="muted">{{ item.visibility }}</span>
+          </mat-checkbox>
+        } @empty {
+          <p class="muted">No tasks.</p>
+        }
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <h4>Node classes ({{ nodeClasses().length }})</h4>
+          <button mat-button type="button" (click)="setAll('nodeClasses', true)">All</button>
+          <button mat-button type="button" (click)="setAll('nodeClasses', false)">None</button>
+        </div>
+        <p class="hint small">Only the classes allowed in the app; built-in ones need no export.</p>
+        @for (item of nodeClasses(); track item.id) {
+          <mat-checkbox
+            class="choice"
+            [checked]="chosenClasses().has(item.id)"
+            (change)="toggleClass(item.id, $event.checked)"
+          >
+            <span class="mono">{{ item.className }}</span>
+          </mat-checkbox>
+        } @empty {
+          <p class="muted">None allowed in the app.</p>
+        }
+      </div>
+    </div>
+
+    <mat-checkbox
+      class="dependencies"
+      [checked]="withDependencies()"
+      (change)="withDependencies.set($event.checked)"
+    >
+      Also export what the chosen items need: the workflow of a task, and the
+      node classes a workflow uses
+    </mat-checkbox>
+
+    <div class="actions">
+      <button
+        mat-flat-button
+        type="button"
+        class="export"
+        [disabled]="!chosenCount() || exporting()"
+        (click)="onExport()"
+      >
+        Download file
+      </button>
+      @if (exporting()) {
+        <mat-spinner diameter="24"></mat-spinner>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h3>Import</h3>
+    <p class="hint">
+      Choose a file made by <b>Export</b>. You see what it would do before
+      anything changes. Nothing is overwritten: a workflow arrives as a new
+      version that is not active, and a task as a new hidden task.
+    </p>
+
+    <div class="actions">
+      <input
+        #picker
+        type="file"
+        accept=".json,application/json"
+        class="file-input"
+        (change)="onFileChosen($event)"
+      />
+      <button mat-stroked-button type="button" class="choose" (click)="picker.click()">
+        Choose file
+      </button>
+      @if (fileName(); as name) {
+        <span class="mono">{{ name }}</span>
+        @if (!results()) {
+          <button mat-button type="button" class="clear" (click)="resetImport()">Clear</button>
+        }
+      }
+      @if (previewing()) {
+        <mat-spinner diameter="24"></mat-spinner>
+      }
+    </div>
+
+    @if (fileError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    @if (plan(); as forecast) {
+      @if (forecast.exportedAt) {
+        <p class="hint">Exported {{ forecast.exportedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
+      }
+
+      @if (forecast.nodeClasses.length) {
+        <h4>Node classes ({{ forecast.nodeClasses.length }})</h4>
+        <p class="warn">
+          An allowed node class can run on the ComfyUI machine. Allow only the
+          ones you installed there and trust.
+        </p>
+        <ul class="plan classes">
+          @for (item of forecast.nodeClasses; track item.className) {
+            <li>
+              <mat-checkbox
+                [checked]="pickedClasses().has(item.className)"
+                [disabled]="!classSelectable(item)"
+                (change)="pickClass(item.className, $event.checked)"
+              >
+                <span class="mono">{{ item.className }}</span>
+                @if (item.loaderKind) {
+                  <span class="muted">({{ item.loaderKind }} loader)</span>
+                }
+              </mat-checkbox>
+              <span class="status" [class.ok]="item.status === 'new'">{{ nodeClassStatus(item) }}</span>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (forecast.workflows.length) {
+        <h4>Workflows ({{ forecast.workflows.length }})</h4>
+        <ul class="plan workflows">
+          @for (item of forecast.workflows; track item.key) {
+            <li>
+              <mat-checkbox
+                [checked]="pickedWorkflows().has(item.key)"
+                [disabled]="!workflowSelectable(item)"
+                (change)="pickWorkflow(item.key, $event.checked)"
+              >
+                <span class="mono">{{ item.key }}</span>
+                @if (item.sourceVersion) {
+                  <span class="muted">(version {{ item.sourceVersion }} in the file)</span>
+                }
+              </mat-checkbox>
+              <span class="status" [class.bad]="item.status === 'invalid'" [class.ok]="item.status === 'new' || item.status === 'changed'">
+                {{ workflowStatus(item) }}
+              </span>
+              @for (problem of item.errors; track $index) {
+                <span class="problem">{{ problem }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (forecast.tasks.length) {
+        <h4>Tasks ({{ forecast.tasks.length }})</h4>
+        <ul class="plan tasks">
+          @for (item of forecast.tasks; track item.name) {
+            <li>
+              <mat-checkbox
+                [checked]="pickedTasks().has(item.name)"
+                (change)="pickTask(item.name, $event.checked)"
+              >
+                {{ item.name }}
+                @if (item.workflowKey) {
+                  <span class="muted">uses <span class="mono">{{ item.workflowKey }}</span></span>
+                }
+              </mat-checkbox>
+              <span class="status" [class.ok]="item.status === 'new'">{{ taskStatus(item) }}</span>
+              @for (warning of item.warnings; track $index) {
+                <span class="problem warning">{{ warning }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (!forecast.nodeClasses.length && !forecast.workflows.length && !forecast.tasks.length) {
+        <p class="muted">The file is empty.</p>
+      }
+
+      <mat-slide-toggle
+        class="activate"
+        [checked]="activate()"
+        (change)="activate.set($event.checked)"
+      >
+        Make the imported workflow versions active
+      </mat-slide-toggle>
+      <p class="hint small">
+        Off: they wait until you activate them. On: a version that would break
+        a task stays inactive, and the result says so.
+      </p>
+
+      @if (importError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      <div class="actions">
+        <button
+          mat-flat-button
+          type="button"
+          class="import"
+          [disabled]="!pickedCount() || importing()"
+          (click)="onImport()"
+        >
+          Import {{ pickedCount() }} selected
+        </button>
+        @if (importing()) {
+          <mat-spinner diameter="24"></mat-spinner>
+        }
+      </div>
+    }
+
+    @if (results(); as done) {
+      <h4>Result: {{ summary(done) }}</h4>
+      <ul class="results">
+        @for (item of done; track $index) {
+          <li [class]="item.outcome">
+            <mat-icon>{{ icon(item.outcome) }}</mat-icon>
+            <span>
+              {{ kind(item.kind) }} <b>{{ item.name }}</b>
+              @if (item.version) {
+                <span class="muted">version {{ item.version }}</span>
+              }
+              @if (item.detail) {
+                <span class="muted">: {{ item.detail }}</span>
+              }
+            </span>
+          </li>
+        } @empty {
+          <li class="skipped">Nothing was selected, so nothing was imported.</li>
+        }
+      </ul>
+      <p class="hint">
+        Imported tasks are hidden and have no pictures yet. Open them under
+        <a routerLink="/admin/tasks">Tasks</a> to check them, upload the
+        pictures and make them live.
+      </p>
+      <button mat-stroked-button type="button" class="another" (click)="resetImport()">
+        Import another file
+      </button>
+    }
+  </section>
+</div>

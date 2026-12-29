@@ -1,0 +1,256 @@
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else if (notFound()) {
+  <div class="container">
+    <p class="empty">This task does not exist or is no longer available.</p>
+    <a mat-stroked-button routerLink="/app/tasks">Back to tasks</a>
+  </div>
+} @else if (task()) {
+  @let t = task()!;
+  <div class="container">
+    <div class="top">
+      <a class="back" routerLink="/app/tasks"><mat-icon>arrow_back</mat-icon> All tasks</a>
+      @if (isAdmin()) {
+        <a
+          mat-stroked-button
+          class="edit-task"
+          [routerLink]="['/admin/tasks/edit', t.id]"
+          matTooltip="Open this task in the task editor"
+        >
+          <mat-icon>edit</mat-icon> Edit task
+        </a>
+      }
+    </div>
+    <div class="header">
+      <h2>
+        {{ t.name }}
+        @if (t.isTest) {
+          <span class="test-badge" title="Only admins can see this task">Test</span>
+        }
+        @if (t.isPremium) {
+          <span class="premium">Premium</span>
+        }
+      </h2>
+      @if (t.description) {
+        <p class="description">{{ t.description }}</p>
+      }
+      @if (example(); as shown) {
+        <div class="example">
+          <lib-task-media
+            class="example-media"
+            [src]="shown.url"
+            [kind]="shown.media"
+            [alt]="t.name + ': ' + shown.label.toLowerCase() + ' example'"
+          />
+          @if (examples().length > 1) {
+            <div class="example-toggle" role="group" aria-label="Example picture">
+              @for (item of examples(); track item.kind) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [class.on]="item.kind === shown.kind"
+                  [attr.aria-pressed]="item.kind === shown.kind"
+                  (click)="exampleKind.set(item.kind)"
+                >
+                  {{ item.label }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="columns">
+      <div class="panel inputs">
+        @for (input of t.inputs; track input.slot) {
+          <div class="slot" [attr.data-slot]="input.slot">
+            <h4>{{ input.label }} @if (!input.required) { <span class="optional">(optional)</span> }</h4>
+            @if (input.kind === 'image') {
+              <vui-image-uploader
+                [description]="'Drag and drop an image here, or click to select one.'"
+                (imageChanged)="onImagePicked(input, $event)"
+              ></vui-image-uploader>
+            } @else {
+              @let file = picked()[input.slot];
+              <label class="file-picker">
+                <input
+                  type="file"
+                  hidden
+                  [accept]="acceptFor(input.kind)"
+                  (change)="onFilePicked(input, $event)"
+                />
+                <span mat-stroked-button class="pick">
+                  <mat-icon>{{ input.kind === 'video' ? 'videocam' : 'audiotrack' }}</mat-icon>
+                  {{ file ? 'Change file' : 'Choose a ' + input.kind + ' (max 10 MB)' }}
+                </span>
+              </label>
+              @if (file) {
+                @if (input.kind === 'video') {
+                  <video class="preview" [src]="file.previewUrl" controls></video>
+                } @else {
+                  <audio class="preview" [src]="file.previewUrl" controls></audio>
+                }
+              }
+              @if (slotErrors()[input.slot]; as problem) {
+                <p class="error">{{ problem }}</p>
+              }
+            }
+          </div>
+        }
+
+        @for (option of t.options; track option.name) {
+          <div class="option" [attr.data-option]="option.name">
+            <div class="control">
+            @switch (option.type) {
+              @case ('bool') {
+                <mat-slide-toggle
+                  [checked]="values()[option.name] === true"
+                  [disabled]="busy()"
+                  (change)="onOptionChanged(option.name, $event.checked)"
+                >
+                  {{ option.label }}
+                  @if (flatCost(option); as extra) {
+                    <span class="extra">(+{{ extra }} tokens)</span>
+                  }
+                </mat-slide-toggle>
+              }
+              @case ('enum') {
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ option.label }}</mat-label>
+                  <mat-select
+                    [value]="values()[option.name]"
+                    [disabled]="busy()"
+                    (selectionChange)="onOptionChanged(option.name, $event.value)"
+                  >
+                    @for (choice of option.values ?? []; track choice) {
+                      <mat-option [value]="choice">{{ choiceLabel(option, choice) }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
+              @case ('string') {
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ option.label }}</mat-label>
+                  <input
+                    matInput
+                    [value]="$any(values()[option.name] ?? '')"
+                    [attr.maxlength]="option.maxLength"
+                    [disabled]="busy()"
+                    (input)="onOptionChanged(option.name, $any($event.target).value)"
+                  />
+                </mat-form-field>
+              }
+              @default {
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ option.label }}</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    [value]="$any(values()[option.name] ?? '')"
+                    [attr.min]="option.min"
+                    [attr.max]="option.max"
+                    [attr.step]="option.type === 'int' ? 1 : 'any'"
+                    [disabled]="busy()"
+                    (input)="onOptionChanged(option.name, $any($event.target).valueAsNumber)"
+                  />
+                </mat-form-field>
+              }
+            }
+            <lib-option-examples
+              [option]="option"
+              [images]="t.optionImages"
+              [kinds]="t.optionMediaKinds"
+              [selected]="values()[option.name]"
+              [disabled]="busy()"
+              (picked)="onOptionChanged(option.name, $event)"
+            />
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="panel result">
+        <h4>Result</h4>
+        @switch (phase()) {
+          @case ('idle') {
+            <p class="empty">Your result will appear here.</p>
+          }
+          @case ('submitting') {
+            <mat-spinner diameter="32"></mat-spinner>
+          }
+          @case ('running') {
+            <div class="progress">
+              <mat-spinner diameter="32"></mat-spinner>
+              <span>Working on it&hellip; {{ progress() }}%</span>
+            </div>
+            <p class="hint">
+              {{ estimate() ? 'You can leave this page open.' : 'You can leave this page open, it can take a few minutes.' }}
+            </p>
+          }
+          @case ('failed') {
+            <p class="error">{{ failReason() }}</p>
+            <button mat-stroked-button (click)="onReset()">Try again</button>
+          }
+          @case ('done') {
+            @for (output of finalOutputs(); track output.index) {
+              <div class="output">
+                @switch (output.kind) {
+                  @case ('image') {
+                    <vui-media-viewer type="image" [source]="output.url"></vui-media-viewer>
+                  }
+                  @case ('video') {
+                    <vui-media-viewer type="video" [source]="output.url"></vui-media-viewer>
+                  }
+                  @case ('audio') {
+                    <audio [src]="output.url" controls></audio>
+                  }
+                  @default {
+                    <a [href]="output.url" target="_blank" rel="noopener">Download {{ output.name }}</a>
+                  }
+                }
+              </div>
+            }
+            @if (otherOutputs().length) {
+              <details class="more">
+                <summary>More files</summary>
+                @for (output of otherOutputs(); track output.index) {
+                  <div class="output">
+                    @if (output.kind === 'image') {
+                      <img [src]="output.url" [alt]="output.name" />
+                    } @else {
+                      <a [href]="output.url" target="_blank" rel="noopener">{{ output.name }}</a>
+                    }
+                  </div>
+                }
+              </details>
+            }
+            <button mat-stroked-button (click)="onReset()">Make another</button>
+          }
+        }
+        @if (estimate(); as text) {
+          @if (phase() === 'idle' || busy()) {
+            <p class="estimate">{{ text }}</p>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      @if (hint()) {
+        <p class="hint">
+          {{ hint() }}
+          @if (!enoughTokens()) {
+            <a class="buy-token" href="/pricing">Buy more tokens</a>
+          }
+        </p>
+      }
+      @if (!isLoggedIn()) {
+        <p class="hint login-note">You will be asked to log in when you generate.</p>
+      }
+      <button mat-flat-button class="generate" [disabled]="!canSubmit()" (click)="onSubmit()">
+        Generate <span class="cost">&middot; {{ cost() }} {{ t.isPremium ? 'premium ' : '' }}tokens</span>
+      </button>
+    </div>
+  </div>
+}

@@ -1,0 +1,132 @@
+<h3>Brush size</h3>
+<div class="tool-slider">
+  <mat-slider min="1" max="20" step="1" matTooltip="{{ brushSize }}">
+    <input
+      [(ngModel)]="brushSizeInput"
+      (ngModelChange)="onBrushSizeChanged()"
+      matSliderThumb
+    />
+  </mat-slider>
+  <div
+    #sampleBrush
+    [style.width]="brushSize * 2 + 'px'"
+    [style.height]="brushSize * 2 + 'px'"
+    id="sample-brush"
+  ></div>
+</div>
+<h3>Choose generator</h3>
+<mat-form-field>
+  <mat-label>Generator</mat-label>
+  <mat-select
+    [value]="selectedGeneratorIndex"
+    (selectionChange)="onGeneratorSelected($event)"
+  >
+    <ng-container *ngFor="let generator of generatorList">
+      <mat-option [value]="generator.value">{{ generator.label }}</mat-option>
+    </ng-container>
+  </mat-select>
+</mat-form-field>
+<ng-container
+  *ngIf="
+    generatorList[selectedGeneratorIndex].editType === EditTask.PREMIUM
+  "
+>
+  <h3>Styles</h3>
+  <mat-form-field *ngIf="styles?.length" style="width: 100%">
+    <mat-label>Styles</mat-label>
+    <mat-select
+      [value]="selectedStyle"
+      (selectionChange)="onStyleChanged($event)"
+    >
+      @for (style of styles; track style) {
+      <mat-option [value]="style.id">{{ style.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <h3>
+    <p class="prompt-type-selector">
+      Custom options
+      <mat-slide-toggle
+        class="vui-slide-toggle"
+        [(ngModel)]="promptMode"
+        labelPosition="before"
+        color="secondary"
+        (ngModelChange)="onPromptModeChanged()"
+      >
+        Prompt
+      </mat-slide-toggle>
+    </p>
+    <mat-icon
+      *ngIf="optionsDisabled"
+      #characteristicsTooltip="matTooltip"
+      (click)="characteristicsTooltip.show()"
+      matTooltip="Image generation with custom options costs premium tokens."
+    >
+      paid
+    </mat-icon>
+  </h3>
+  <h5 *ngIf="optionsDisabled">
+    You don't have enough premium tokens.<br />
+    <a routerLink="/pricing">Buy more tokens</a>
+    to unlock custom options.
+  </h5>
+  <mat-form-field *ngIf="promptMode" style="width: 100%">
+    <mat-label>Write your own prompt here</mat-label>
+    <textarea
+      [(ngModel)]="prompt"
+      matInput
+      maxlength="1000"
+      rows="5"
+      placeholder="a portrait in soft studio light..."
+      (ngModelChange)="onPromptChanged()"
+    ></textarea>
+    <div style="text-align: right">
+      <small>{{ prompt.length }}/1000 characters</small>
+    </div>
+  </mat-form-field>
+  <mat-form-field *ngIf="promptMode" style="width: 100%">
+    <mat-label>Write your own negative prompt here</mat-label>
+    <textarea
+      [(ngModel)]="negativePrompt"
+      matInput
+      maxlength="1000"
+      rows="5"
+      placeholder="blurry, low quality"
+      (ngModelChange)="onPromptChanged()"
+    ></textarea>
+    <div style="text-align: right">
+      <small>{{ negativePrompt.length }}/1000 characters</small>
+    </div>
+  </mat-form-field>
+  <mat-chip-set *ngIf="!promptMode">
+    @for(op of customizationStore.options(); track $index) {
+    <ng-container *ngIf="op.selected">
+      <mat-chip (click)="onToggle(op.id)">
+        {{ op.name }}
+        <button *ngIf="op.selected" matChipRemove>
+          <mat-icon>check</mat-icon>
+        </button>
+      </mat-chip>
+    </ng-container>
+
+    <ng-container *ngIf="op.selected === false">
+      <ng-container *ngIf="optionsDisabled">
+        <mat-chip
+          style="border-color: var(--mat-sys-primary)"
+          (click)="onToggle(op.id)"
+          disabled
+          >{{ op.name }}</mat-chip
+        >
+      </ng-container>
+      <ng-container *ngIf="!optionsDisabled">
+        <mat-chip
+          style="border-color: var(--mat-sys-primary)"
+          (click)="onToggle(op.id)"
+          selectable
+          >{{ op.name }}</mat-chip
+        >
+      </ng-container>
+    </ng-container>
+    }
+  </mat-chip-set>
+</ng-container>

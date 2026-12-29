@@ -1,0 +1,59 @@
+<div class="container">
+    <button mat-stroked-button (click)="onCreate()">+ Create</button>
+    <table mat-table [dataSource]="sdModels" class="mat-elevation-z8">
+      <!--- Note that these columns can be defined in any order.
+              The actual rendered columns are set as a property on the row definition" -->
+
+      <!-- Position Column -->
+      <ng-container matColumnDef="label">
+        <th mat-header-cell *matHeaderCellDef>Label</th>
+        <td mat-cell *matCellDef="let element">{{ element.label }}</td>
+      </ng-container>
+
+      <!-- Name Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+      </ng-container>
+
+      <!-- Weight Column -->
+      <ng-container matColumnDef="prompt">
+        <th mat-header-cell *matHeaderCellDef>POS Prompt</th>
+        <td mat-cell *matCellDef="let element">{{ element.initialPrompt }}</td>
+      </ng-container>
+
+      <!-- Symbol Column -->
+      <ng-container matColumnDef="maxSize">
+        <th mat-header-cell *matHeaderCellDef>Size</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.maxSize }}x{{ element.maxSize }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="sampler">
+        <th mat-header-cell *matHeaderCellDef>Sampler</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.samplerName }} ({{ element.samplerIndex }})
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="tokenType">
+        <th mat-header-cell *matHeaderCellDef>Token type</th>
+        <td mat-cell *matCellDef="let element">{{ element.tokenType }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let element">
+          <div class="action-buttons">
+            <button mat-icon-button (click)="onEdit(element)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="onDelete(element)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>

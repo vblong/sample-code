@@ -1,0 +1,35 @@
+<vui-header [pageTitle]="pageTitle" [pageHeadline]="pageHeadline"></vui-header>
+<div class="body">
+  <div *ngIf="isAuthenticated && enableSidebar" class="left-body">
+    <vui-tool-side-bar [navigations]="navigations()"></vui-tool-side-bar>
+  </div>
+  <div class="main-content" [class.flex-center]="flexCenter" [class.editor-layout]="editorLayout"
+    [class.gallery-layout]="galleryLayout">
+    <div class="wrapper" [class.fixed]="fixedWidth">
+      <ng-content></ng-content>
+      @if(generateHintShown()) {
+        <div class="hint">
+          <p [innerHTML]="generateHintText()"></p>
+        </div>
+      } @if(generateButtonShown()){
+        <div class="generate-button">
+          <button [disabled]="generateButtonEnabled() === false" mat-stroked-button
+            (click)="generateButtonClicked.emit()">
+            {{ generateButtonText() }}
+            @if(generateButtonSpinnerShown()) {
+              <mat-spinner [diameter]="30" class="loading-icon"></mat-spinner>
+            }
+          </button>
+          @if(generateButtonSubbuttonShown()){
+            <div class="sub-button">
+              <h4>{{ generateButtonSubbuttonText() }}</h4>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>
+<vui-footer></vui-footer>
+
+<vui-light-box></vui-light-box>

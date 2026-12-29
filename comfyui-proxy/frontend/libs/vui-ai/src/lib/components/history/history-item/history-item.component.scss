@@ -1,0 +1,34 @@
+@use 'index' as *;
+
+.container {
+  width: 300px;
+  height: 500px;
+  border: 1px solid var(--mat-sys-primary);
+  margin: 10px;
+
+  .status {
+    @include flex-center;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+// Under the card of an order in the admin list: its task and a way to its editor.
+.task-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 300px;
+  margin: 0 10px 10px;
+
+  .task-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 500;
+  }
+
+  .deleted {
+    opacity: 0.6;
+  }
+}

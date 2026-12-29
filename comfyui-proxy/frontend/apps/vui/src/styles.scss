@@ -1,0 +1,120 @@
+@use 'index' as *;
+@use '@angular/material' as mat;
+
+/* You can add global styles to this file, and also import other style files */
+
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  color: var(--mat-sys-primary) !important;
+}
+h3 {
+  font-weight: 400;
+}
+.bg-primary {
+  background-color: var(--mat-sys-primary);
+}
+.bg-secondary {
+  background-color: var(--mat-sys-surface-container);
+}
+.color-primary {
+  color: var(--mat-sys-primary);
+}
+.color-secondary {
+  background-color: var(--mat-sys-surface-container);
+}
+
+.buy-token {
+  color: var(--mat-sys-primary);
+}
+// NOTIFICATION SERVICE
+.cdk-overlay-container {
+  position: fixed;
+  z-index: 10000000;
+}
+
+.mat-mdc-snack-bar-container {
+  &.vui-notification-default .mdc-snackbar__surface {
+    background-color: var(--mat-sys-secondary-container) !important;
+    .mdc-snackbar__label {
+      color: var(--mat-sys-on-secondary-container) !important;
+    }
+  }
+  &.vui-notification-success .mdc-snackbar__surface {
+    background-color: var(--vui-success) !important;
+    .mdc-snackbar__label {
+      color: var(--vui-on-success) !important;
+    }
+  }
+  &.vui-notification-warning .mdc-snackbar__surface {
+    background-color: var(--mat-sys-primary) !important;
+    .mdc-snackbar__label {
+      color: var(--mat-sys-on-primary) !important;
+    }
+  }
+  &.vui-notification-error .mdc-snackbar__surface {
+    background-color: var(--mat-sys-error-container) !important;
+    .mdc-snackbar__label {
+      color: var(--mat-sys-on-error-container) !important;
+    }
+  }
+}
+// END-NOTIFICATION SERVICE
+
+.mat-mdc-progress-spinner {
+  --mdc-circular-progress-active-indicator-color: var(--mat-sys-primary);
+}
+
+// Material
+.vui-slider {
+  --mdc-slider-handle-color: var(--mat-sys-primary);
+  --mdc-slider-active-track-color: var(--mat-sys-primary);
+  --mdc-slider-inactive-track-color: var(--mat-sys-secondary);
+}
+
+/* For WebKit browsers (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 5px; /* Vertical scrollbar width */
+  height: 5px; /* Horizontal scrollbar height */
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mat-sys-outline); /* Color of the scrollbar thumb */
+  border-radius: 10px; /* Rounded corners for the scrollbar thumb */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(
+    --mat-sys-outline-variant
+  ); /* Darker thumb color when hovered */
+}
+
+::-webkit-scrollbar-track {
+  background: transparent; /* Make the scrollbar track invisible */
+}
+/* For Firefox */
+.scrollable-element {
+  scrollbar-width: thin; /* Thin scrollbar */
+  scrollbar-color: var(--mat-sys-outline) transparent; /* Thumb color and transparent track */
+}
+
+.max-width {
+  width: 100%;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

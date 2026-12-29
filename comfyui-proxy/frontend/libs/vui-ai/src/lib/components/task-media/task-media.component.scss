@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+img,
+video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: var(--task-media-max-height, none);
+  object-fit: var(--task-media-fit, cover);
+  // A tap anywhere on a card, the picture included, must follow the link: the picture takes no
+  // touches of its own (no long-press menu, no dragging, no controls).
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}

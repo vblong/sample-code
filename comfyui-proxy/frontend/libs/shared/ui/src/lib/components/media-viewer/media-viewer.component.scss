@@ -1,0 +1,26 @@
+@use 'index' as shared;
+
+:host {
+  width: 100%;
+  height: 100%;
+}
+
+.media-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  img {
+    width: 100%;
+    height: 90%;
+    object-fit: contain;
+    &:hover {
+      cursor: pointer;
+    }
+  }
+
+  .actions {
+    @include shared.flex-center;
+    height: 10%;
+  }
+}

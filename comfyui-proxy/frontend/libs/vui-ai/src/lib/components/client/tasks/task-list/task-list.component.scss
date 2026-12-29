@@ -1,0 +1,139 @@
+.container {
+  padding: 10px;
+
+  .search {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .empty {
+    opacity: 0.6;
+  }
+
+  .filters {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .category h3 {
+    margin: 16px 0 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    background-color: var(--mat-sys-surface-container-high);
+
+    &:hover {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    &:focus-visible .before {
+      opacity: 1;
+    }
+
+    // A touch screen reports :hover after a tap, which would leave the "before" stuck.
+    @media (hover: hover) {
+      &:hover .before {
+        opacity: 1;
+      }
+    }
+  }
+
+  .cover {
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--mat-sys-surface-container);
+
+    // The "before" lies on top of the cover and fades in on hover or keyboard focus.
+    .before {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    // A touch screen has no hover, and a gesture on the picture would compete with tapping the
+    // card. So the two pictures take turns by themselves, slowly, and every tap opens the task.
+    @media (hover: none) {
+      .before {
+        animation: before-after 6s ease-in-out infinite;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .before {
+        animation: none;
+      }
+    }
+
+    .premium {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 2px 8px;
+      font-size: 12px;
+      border-radius: 10px;
+      background-color: #f9a825;
+      color: #000;
+    }
+
+    .test {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 2px 8px;
+      font-size: 12px;
+      border-radius: 10px;
+      background-color: #1565c0;
+      color: #fff;
+    }
+  }
+
+  .info {
+    padding: 8px 10px 12px;
+
+    .name {
+      font-weight: 600;
+    }
+
+    .description {
+      font-size: 13px;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .cost {
+      margin-top: 6px;
+      font-size: 13px;
+    }
+  }
+}
+
+// After for a while, then Before, then After again. Not nested: keyframes are global.
+@keyframes before-after {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  50%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

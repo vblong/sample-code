@@ -1,0 +1,78 @@
+<h2 mat-dialog-title>Allow a node class</h2>
+<form (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    <p class="warning">
+      Workflows that use this class can run it on the ComfyUI machine, and some
+      custom nodes can run code or read files there. Only allow nodes you
+      installed and trust.
+    </p>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Node class</mat-label>
+      <input
+        matInput
+        name="className"
+        autocomplete="off"
+        [attr.cdkFocusInitial]="fixed ? null : ''"
+        [readonly]="fixed"
+        [ngModel]="className()"
+        (ngModelChange)="onNameChange($event)"
+        [disabled]="busy()"
+      />
+      <mat-hint [class.problem]="nameProblem() && !fixed">
+        @if (nameProblem() && !fixed) {
+          {{ nameProblem() }}
+        } @else {
+          The class_type of the node in the exported graph
+        }
+      </mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Type of node</mat-label>
+      <mat-select
+        name="loaderKind"
+        [value]="loaderKind()"
+        (selectionChange)="loaderKind.set($event.value)"
+        [disabled]="busy()"
+      >
+        @for (kind of kinds; track kind.value) {
+          <mat-option [value]="kind.value">{{ kind.label }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>
+        Choose a loader only for a node that loads the file a user uploads:
+        params of that type can then use it
+      </mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Note (optional)</mat-label>
+      <input
+        matInput
+        name="note"
+        autocomplete="off"
+        [ngModel]="note()"
+        (ngModelChange)="note.set($event)"
+        [disabled]="busy()"
+      />
+      <mat-hint [class.problem]="notesProblem()">
+        {{ notesProblem() ?? 'For example, which custom node pack it comes from' }}
+      </mat-hint>
+    </mat-form-field>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    @if (busy()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    }
+    <button mat-button type="button" [disabled]="busy()" (click)="onCancel()">
+      Cancel
+    </button>
+    <button mat-flat-button type="submit" [disabled]="!canSubmit()">Allow</button>
+  </mat-dialog-actions>
+</form>

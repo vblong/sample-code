@@ -1,0 +1,43 @@
+.container {
+  padding: 10px;
+
+  table {
+    margin-top: 10px;
+    width: 100%;
+  }
+
+  .action-buttons {
+    text-align: right;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+
+    .search {
+      flex: 1 1 220px;
+      max-width: 320px;
+    }
+
+    .filter {
+      width: 220px;
+    }
+  }
+
+  .count {
+    margin: 8px 0 0;
+    font-size: 13px;
+  }
+
+  .muted,
+  .inactive,
+  .empty {
+    opacity: 0.6;
+  }
+}

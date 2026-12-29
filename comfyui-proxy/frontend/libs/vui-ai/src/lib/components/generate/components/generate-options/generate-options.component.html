@@ -1,0 +1,104 @@
+<h4 style="text-align: center">
+  {{
+    promptMode
+      ? 'Choose a style and write your own prompts'
+      : 'Choose your favorite options and click generate'
+  }}
+</h4>
+<div class="option-tools">
+  <div class="tools-left">
+    <vui-slide-toggle
+      [label]="'Write own prompt'"
+      [(ngModel)]="promptMode"
+    ></vui-slide-toggle>
+  </div>
+  <div class="tools-right">
+    <button mat-stroked-button (click)="onReset()" [disabled]="promptMode">
+      Reset
+      <mat-icon>restart_alt</mat-icon>
+    </button>
+    <button mat-stroked-button (click)="onRandomize()" [disabled]="promptMode">
+      Randomize
+      <mat-icon>shuffle</mat-icon>
+    </button>
+  </div>
+</div>
+<mat-form-field *ngIf="styles?.length" style="width: 100%">
+  <mat-label>Styles</mat-label>
+  <mat-select
+    [value]="selectedStyle"
+    (selectionChange)="onStyleChanged($event)"
+  >
+    @for (style of styles; track style) {
+    <mat-option [value]="style.id">{{ style.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+@if(!promptMode) {
+<mat-accordion>
+  <ng-container *ngFor="let optionCatalog of OPTIONS">
+    <mat-expansion-panel
+      [expanded]="expandedOptionCatalog === optionCatalog.name"
+      (opened)="onToggleCatalog(optionCatalog)"
+    >
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ optionCatalog.name }}</mat-panel-title>
+        <mat-panel-description>
+          <h4 *ngIf="selectedOptionsCount(optionCatalog.name)">
+            {{ selectedOptionsCount(optionCatalog.name) }} selected
+          </h4>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <mat-chip-set>
+        <ng-container *ngFor="let option of optionCatalog.options">
+          <mat-chip (click)="onToggleOption(optionCatalog, option)"
+            >{{ option.name }}
+            <button
+              *ngIf="option.selected"
+              matChipRemove
+              (click)="onToggleOption(optionCatalog, option)"
+            >
+              <mat-icon>cancel</mat-icon>
+            </button>
+          </mat-chip>
+        </ng-container>
+      </mat-chip-set>
+    </mat-expansion-panel>
+  </ng-container>
+</mat-accordion>
+} @else {
+<mat-form-field style="width: 100%">
+  <mat-label>Prompt</mat-label>
+  <textarea
+    [(ngModel)]="prompt"
+    matInput
+    maxlength="1000"
+    rows="5"
+    placeholder="Ex: a portrait in soft studio light..."
+    (ngModelChange)="onPromptChanged()"
+  ></textarea>
+  <div style="text-align: right">
+    <small class="color-primary">{{ prompt.length }}/1000 characters</small>
+  </div>
+</mat-form-field>
+<mat-form-field style="width: 100%">
+  <mat-label>Negative prompt</mat-label>
+  <textarea
+    [(ngModel)]="negativePrompt"
+    matInput
+    maxlength="1000"
+    rows="5"
+    placeholder="Ex: worst quality picture"
+    (ngModelChange)="onPromptChanged()"
+  ></textarea>
+  <div style="text-align: right">
+    <small class="color-primary"
+      >{{ negativePrompt.length }}/1000 characters</small
+    >
+  </div>
+</mat-form-field>
+}
+<br />
+<br />
+<br />

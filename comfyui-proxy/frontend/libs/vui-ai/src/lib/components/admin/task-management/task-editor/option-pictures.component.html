@@ -1,0 +1,88 @@
+@for (group of groups(); track group.option.name) {
+  <div class="option" [attr.data-option]="group.option.name">
+    <h4>
+      {{ group.option.label }}
+      <span class="muted">({{ group.option.type }})</span>
+    </h4>
+    <div class="values">
+      @for (value of group.values; track value) {
+        <div class="value" [attr.data-value]="value">
+          @if (picture(group.option.name, value); as src) {
+            <lib-task-media
+              class="media"
+              [src]="src"
+              [kind]="mediaKind(group.option.name, value)"
+              [alt]="group.option.label + ': ' + value"
+            />
+          } @else {
+            <div class="placeholder">No picture</div>
+          }
+          <div class="name">{{ value }}</div>
+          <div class="actions">
+            <input
+              #picker
+              type="file"
+              hidden
+              [accept]="accept"
+              (change)="onPicked(group.option.name, value, $event)"
+            />
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="busy() !== null"
+              (click)="picker.click()"
+            >
+              {{ picture(group.option.name, value) ? 'Replace' : 'Upload' }}
+            </button>
+            @if (picture(group.option.name, value)) {
+              <button
+                mat-button
+                type="button"
+                [disabled]="busy() !== null"
+                (click)="remove(group.option.name, value)"
+              >
+                Remove
+              </button>
+            }
+            @if (isBusy(group.option.name, value)) {
+              <mat-spinner diameter="20"></mat-spinner>
+            }
+          </div>
+        </div>
+      }
+    </div>
+    @if (group.freeform) {
+      <div class="add">
+        <mat-form-field class="typed">
+          <mat-label>
+            {{ group.option.type === 'string' ? 'A text' : 'A number' }} to give a picture to
+          </mat-label>
+          <input
+            matInput
+            [attr.inputmode]="group.option.type === 'float' ? 'decimal' : group.option.type === 'int' ? 'numeric' : null"
+            [ngModel]="typed()[group.option.name]"
+            (ngModelChange)="setTyped(group.option.name, $event)"
+          />
+        </mat-form-field>
+        <input
+          #typedPicker
+          type="file"
+          hidden
+          [accept]="accept"
+          (change)="onPickedForTyped(group.option, $event)"
+        />
+        <button
+          mat-stroked-button
+          type="button"
+          class="add-button"
+          [disabled]="busy() !== null"
+          (click)="typedPicker.click()"
+        >
+          Choose picture
+        </button>
+      </div>
+    }
+  </div>
+} @empty {
+  <p class="hint">This workflow has no options for users to choose.</p>
+}

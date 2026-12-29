@@ -1,0 +1,102 @@
+@mixin center() {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.slider-button {
+  $size: 30px;
+  pointer-events: none;
+  position: absolute;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  background-color: white;
+  @include center;
+
+  @mixin arrow-helper() {
+    content: '';
+    padding: 3px;
+    display: inline-block;
+    border: solid #5d5d5d;
+    border-width: 0 2px 2px 0;
+  }
+  &:after {
+    @include arrow-helper();
+    transform: rotate(-45deg);
+  }
+  &:before {
+    @include arrow-helper();
+    transform: rotate(135deg);
+  }
+}
+////////////////////////////////////////////////////////////////////////
+
+.before-after-container {
+  position: relative;
+  width: 100%;
+  height: 80vh;
+  overflow: hidden;
+}
+
+@media (max-width: 500px) {
+  .before-after-container {
+    height: 45vh;
+  }
+}
+
+.before-image,
+.after-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.before-image img,
+.after-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.after-image {
+  clip-path: inset(0 50% 0 0); /* Initially show half of the after image */
+}
+
+.slider {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  top: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+}
+
+.slider input[type='range'] {
+  position: absolute;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  background: rgba(#f2f2f2, 0);
+  outline: none;
+  margin: 0;
+  @include center;
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 6px;
+    height: 2000px;
+    background: white;
+    cursor: pointer;
+  }
+  &::-moz-range-thumb {
+    width: 6px;
+    height: 600px;
+    background: white;
+    cursor: pointer;
+  }
+}

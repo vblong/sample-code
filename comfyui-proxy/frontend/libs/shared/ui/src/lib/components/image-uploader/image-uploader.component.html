@@ -1,0 +1,30 @@
+<div class="faceupload-container">
+    <div class="result-container">
+        <div class="cropped-image" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)" (click)="triggerFileInput()" (keydown)="handleKeydown($event)" tabindex="0">
+            @if(!imageUrl){
+                <h5>
+                    {{ description() }}
+                </h5>
+            }
+            <img #img *ngIf="imageUrl" [src]="imageUrl" [class.hidden]="!imageUrl" alt="Uploader" />
+        </div>
+        <input id="file" type="file" accept="image/*" (change)="onFileChange($event)" #fileInput hidden />
+        @if(imageUrl?.length && cropEnabled()){
+            <div *ngIf="imageUrl" class="tools-container">
+                <div class="tools">
+                    <div class="tool-wrapper">
+                        <button mat-icon-button (click)="onOpenCrop()">
+                            <mat-icon>crop</mat-icon>
+                        </button>
+                    </div>
+                    <div class="tool-wrapper">
+                        <button mat-icon-button (click)="triggerFileInput()">
+                            <mat-icon>upload</mat-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

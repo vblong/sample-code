@@ -1,0 +1,35 @@
+<div class="result-image-container">
+  <h5 *ngIf="!blobUrl && !decline" style="text-align: center">
+    Result will appear here<br />
+    Resolution: {{ expectedWidth }}x{{ expectedHeight }}<br />
+    Generation can take from {{ expectedFrom }} up to {{ expectedTo }}
+  </h5>
+  <h3 *ngIf="decline" style="text-align: center">
+    Image has been declined.<br />
+    {{ declineReason }}
+  </h3>
+  <img
+    *ngIf="blobUrl"
+    role="button"
+    tabindex="0"
+    #generatedImage
+    style="max-width: 100%; max-height: 100%"
+    [class.transparent]="blobUrl === null"
+    [src]="blobUrl"
+    alt="Generated Image"
+    (click)="openLightbox(blobUrl)"
+    (keydown)="$event.stopPropagation()"
+  />
+</div>
+<div *ngIf="blobUrl" class="result-tools">
+  <button
+    mat-icon-button
+    [matTooltip]="'Download'"
+    (click)="onDownload(orderId ?? '')"
+  >
+    <mat-icon color="warn">download</mat-icon>
+  </button>
+  <button mat-icon-button (click)="onRemove()">
+    <mat-icon color="warn">delete</mat-icon>
+  </button>
+</div>

@@ -1,0 +1,12 @@
+<div class="before-after-container">
+  <div class="before-image">
+    <img src="{{ beforeImageUrl }}" alt="After" />
+  </div>
+  <div class="after-image">
+    <img src="{{ afterImageUrl }}" alt="Before" />
+  </div>
+  <div class="slider">
+    <input type="range" min="0" max="100" value="50" id="sliderInput" />
+    <div class="slider-button" [style.left]="sliderButtonLeft"></div>
+  </div>
+</div>

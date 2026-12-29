@@ -1,0 +1,21 @@
+:host ::ng-deep {
+  .vui-slide-toggle {
+    .mdc-switch:enabled:focus:not(:active) .mdc-switch__track::after,
+    .mdc-switch:enabled:hover:not(:focus):not(:active)
+      .mdc-switch__track::after,
+    .mdc-switch__track::after {
+      background-color: var(--mat-sys-outline-variant);
+    }
+    .mdc-switch.mdc-switch--selected {
+      .mdc-switch__handle::after {
+        background-color: var(--mat-sys-primary) !important;
+      }
+    }
+    .mdc-switch--selected .mdc-switch__icon {
+      fill: var(
+        --mdc-switch-unselected-icon-color,
+        var(--mat-sys-surface-variant)
+      );
+    }
+  }
+}

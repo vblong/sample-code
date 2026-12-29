@@ -1,0 +1,56 @@
+<mat-card class="container">
+  @if(isDeclined) {
+    <div class="status">
+      <h5>Your generation has failed</h5>
+      <h5>{{ declineReason }}</h5>
+    </div>
+  } @else if(isGenerating) {
+    <div class="status">
+      <mat-spinner [diameter]="30" class="loading-icon"></mat-spinner>
+      <h5>Your generation is running {{ orderProgress }}%</h5>
+    </div>
+  } @else if(isTask) {
+    @if (taskOutputs.length) {
+      @for (output of taskOutputs; track output.index) {
+        @switch (output.kind) {
+          @case ('video') {
+            <vui-media-viewer type="video" [source]="output.url"></vui-media-viewer>
+          }
+          @case ('image') {
+            <vui-media-viewer type="image" [source]="output.url"></vui-media-viewer>
+          }
+          @case ('audio') {
+            <audio class="audio" controls [src]="output.url"></audio>
+          }
+          @default {
+            <a class="file" [href]="output.url" target="_blank" rel="noopener">Download {{ output.name }}</a>
+          }
+        }
+      }
+    } @else if (taskOutputsFailed) {
+      <div class="status">
+        <h5>The result could not be loaded. It may have been deleted.</h5>
+      </div>
+    } @else {
+      <div class="status">
+        <mat-spinner [diameter]="30" class="loading-icon"></mat-spinner>
+      </div>
+    }
+  } @else {
+    <vui-media-viewer [type]="isVideo ? 'video' : 'image'" [source]="url" [switchEnabled]="canShowOriginal"
+      (switchClicked)="onSwitchClicked()">
+    </vui-media-viewer>
+  }
+</mat-card>
+@if (showTask() && order().taskId) {
+  <div class="task-info">
+    <span class="task-name">Task: {{ order().taskName ?? 'not found' }}</span>
+    @if (order().taskName && !order().taskDeleted) {
+      <a mat-stroked-button class="edit-task" [routerLink]="['/admin/tasks/edit', order().taskId]">
+        <mat-icon>edit</mat-icon> Edit task
+      </a>
+    } @else {
+      <span class="deleted">deleted</span>
+    }
+  </div>
+}

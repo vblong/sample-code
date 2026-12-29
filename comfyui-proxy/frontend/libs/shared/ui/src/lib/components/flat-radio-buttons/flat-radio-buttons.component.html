@@ -1,0 +1,24 @@
+<div class="container">
+    @for(button of buttons(); track button.id) {
+        <button (click)="onClicked(button.id)" class="flat-radio-button cursor-pointer" [class.active]="button.active">
+            <div class="header">
+                @if(button.topRightIcon) {
+                    <mat-icon>{{ button.topRightIcon }}</mat-icon>
+                }
+            </div>
+            <div class="content">
+                @if(button.icon) {
+                    <mat-icon>{{ button.icon }}</mat-icon>
+                }
+                <h4>
+                    {{ button.title }}
+                </h4>
+            </div>
+            <div class="footer">
+                @if(button.subtitle) {
+                    <p>{{ button.subtitle }}</p>
+                }
+            </div>
+        </button>
+    }
+</div>

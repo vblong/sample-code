@@ -1,0 +1,72 @@
+@if (version() === null) {
+  <p class="hint">Save the workflow first. A dry run tests a saved version.</p>
+} @else {
+  <p class="hint">
+    Dry run of <b>saved version {{ version() }}</b> (unsaved edits are not
+    included). It builds the graph that would be sent to ComfyUI. Nothing is
+    submitted and no tokens are charged.
+  </p>
+
+  <div class="inputs">
+    <mat-form-field>
+      <mat-label>User values (order options)</mat-label>
+      <textarea
+        matInput
+        class="mono"
+        rows="8"
+        [ngModel]="valuesText()"
+        (ngModelChange)="valuesText.set($event)"
+      ></textarea>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Server values (filled by the backend)</mat-label>
+      <textarea
+        matInput
+        class="mono"
+        rows="8"
+        [ngModel]="serverText()"
+        (ngModelChange)="serverText.set($event)"
+      ></textarea>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Task presets (values of the task)</mat-label>
+      <textarea
+        matInput
+        class="mono"
+        rows="8"
+        [ngModel]="taskText()"
+        (ngModelChange)="taskText.set($event)"
+      ></textarea>
+    </mat-form-field>
+  </div>
+
+  <div class="actions">
+    <button mat-stroked-button type="button" (click)="fill()">
+      Fill from params
+    </button>
+    <button mat-flat-button type="button" [disabled]="busy()" (click)="run()">
+      <mat-icon>play_arrow</mat-icon> Run test
+    </button>
+    @if (busy()) {
+      <mat-spinner diameter="24"></mat-spinner>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+
+  @if (result(); as test) {
+    <h4>Extra token cost: {{ test.extraCost }}</h4>
+    <div class="inputs">
+      <div>
+        <h4>Resolved values</h4>
+        <pre class="mono">{{ resolvedJson() }}</pre>
+      </div>
+      <div>
+        <h4>Graph sent to ComfyUI</h4>
+        <pre class="mono">{{ graphJson() }}</pre>
+      </div>
+    </div>
+  }
+}

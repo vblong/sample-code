@@ -1,0 +1,44 @@
+.hint {
+  opacity: 0.7;
+  margin: 0 0 12px;
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  > * {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.error {
+  color: var(--mat-sys-error, #b3261e);
+}
+
+h4 {
+  margin: 12px 0 4px;
+}
+
+textarea.mono,
+pre.mono {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 13px;
+}
+
+pre {
+  max-height: 480px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 4px;
+}

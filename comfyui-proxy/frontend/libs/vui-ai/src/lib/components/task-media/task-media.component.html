@@ -1,0 +1,16 @@
+@if (kind() === 'video') {
+  <video
+    #video
+    [src]="videoSrc()"
+    [attr.aria-label]="alt() || null"
+    [attr.aria-hidden]="alt() ? null : 'true'"
+    muted
+    loop
+    playsinline
+    disablepictureinpicture
+    preload="metadata"
+    (loadedmetadata)="onMetadata()"
+  ></video>
+} @else {
+  <img [src]="src()" [alt]="alt()" [attr.aria-hidden]="alt() ? null : 'true'" loading="lazy" />
+}

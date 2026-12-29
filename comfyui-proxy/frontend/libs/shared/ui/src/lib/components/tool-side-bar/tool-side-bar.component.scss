@@ -1,0 +1,177 @@
+.side-menu-wrapper {
+  width: 100px;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease;
+  box-shadow: 0px 0px 5px 0px var(--mat-sys-on-surface);
+  .logo {
+    height: 50px;
+    padding: 10px 0px 10px 0px;
+    position: sticky;
+    text-decoration: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    button {
+      border: 0;
+    }
+    mat-icon {
+      transition: all ease 0.5s;
+    }
+    mat-icon:hover,
+    p:hover {
+      box-shadow: 0px 0px 10px 0px var(--mat-sys-primary);
+    }
+  }
+
+  .side-menu-ctn {
+    // Fixed elements size themselves to their content, so the width has to match the wrapper;
+    // otherwise short labels leave the items off-centre in the toolbar.
+    width: 100px;
+    padding-top: 50px;
+    padding-bottom: 50px;
+    position: fixed;
+    top: 0;
+
+    @media (max-width: 500px) {
+      width: 60px;
+    }
+    .side-menu-item {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      padding: 10px 0px 10px 0px;
+      text-decoration: none;
+      gap: 10px;
+      mat-icon {
+        margin: 0px 15px;
+        vertical-align: middle;
+        transition: all ease 0.5s;
+        &:hover {
+          transform: scale(1.1);
+          cursor: pointer;
+        }
+      }
+
+      p {
+        display: inline;
+        font-family: var(--font-primary);
+        font-size: 12px;
+        margin: 0;
+        text-align: center;
+
+        @media (max-width: 500px) {
+          display: none;
+        }
+      }
+
+      &#home {
+        display: none;
+        @media (max-width: 500px) {
+          display: block;
+        }
+      }
+
+      @media (max-width: 500px) {
+        padding: 20px 0px;
+      }
+    }
+    .side-menu-item-active {
+      background-color: var(--mat-sys-surface-container-lowest);
+      border-left: 10px solid var(--mat-sys-primary);
+    }
+  }
+
+  @media (max-width: 500px) {
+    width: 60px;
+  }
+}
+
+.side-menu-wrapper-collapse {
+  width: 65px;
+}
+
+/* Customize the scrollbar */
+.side-menu-wrapper::-webkit-scrollbar {
+  width: 5px; /* Thin scrollbar width */
+}
+
+.side-menu-wrapper::-webkit-scrollbar-track {
+  background: transparent; /* Invisible track */
+}
+
+.side-menu-wrapper::-webkit-scrollbar-thumb {
+  background-color: var(--mat-sys-outline-variant); /* Thumb color */
+  border-radius: 2.5px;
+  opacity: 0; /* Initially hidden */
+  transition: opacity 0.3s ease; /* Smooth transition */
+}
+
+/* Show scrollbar thumb on hover or scrolling */
+.side-menu-wrapper:hover::-webkit-scrollbar-thumb,
+.side-menu-wrapper:focus-within::-webkit-scrollbar-thumb {
+  opacity: 1; /* Make it visible */
+}
+
+/* Optional hover effect */
+.side-menu-wrapper::-webkit-scrollbar-thumb:hover {
+  background-color: var(--mat-sys-outline); /* Slightly lighter on hover */
+}
+
+/* Expanded Sidebar */
+.expanded-sidebar {
+  width: 0px;
+  height: 100%;
+  background-color: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  position: fixed;
+  top: 50px;
+  left: 100px;
+  overflow: hidden;
+  transition: 0.3s;
+  padding: 16px 0;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+  z-index: 1000000;
+
+  @media (max-width: 500px) {
+    left: 60px;
+  }
+}
+
+.expanded-sidebar.open {
+  width: 350px;
+  padding-left: 20px;
+
+  @media (max-width: 500px) {
+    width: 35vh;
+  }
+}
+
+.expanded-sidebar .close-btn {
+  background: none;
+  border: none;
+  color: var(--mat-sys-on-surface);
+  font-size: 20px;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  cursor: pointer;
+}
+
+.expanded-sidebar .close-btn:hover {
+  color: var(--mat-sys-primary);
+}
+
+.expanded-sidebar a {
+  display: block;
+  padding: 10px;
+  text-decoration: none;
+  color: var(--mat-sys-on-surface);
+  transition: 0.3s;
+}
+
+.expanded-sidebar a:hover {
+  background-color: var(--mat-sys-surface-container-highest);
+}

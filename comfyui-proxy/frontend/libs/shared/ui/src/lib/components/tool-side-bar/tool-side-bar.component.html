@@ -1,0 +1,35 @@
+<div class="side-menu-wrapper">
+  <div class="side-menu-ctn bg-secondary">
+    <a
+      id="home"
+      role="button"
+      tabindex="0"
+      class="side-menu-item color-primary"
+      href="/"
+    >
+      <mat-icon id="collapsed">home</mat-icon>
+      <p>Home</p>
+    </a>
+    <ng-container *ngFor="let item of navigations()">
+      <a [routerLink]="item.link" class="side-menu-item color-primary">
+        <mat-icon matBadge="{{ item.badge }}" id="collapsed">{{
+          item.icon
+        }}</mat-icon>
+        <p class="item-title">{{ item.title }}</p>
+      </a>
+    </ng-container>
+  </div>
+</div>
+
+<div
+  class="expanded-sidebar"
+  id="expandedSidebar"
+  [class.open]="showCustomization"
+>
+  <button mat-icon-button (click)="onToggleCustomization()">
+    <mat-icon>close</mat-icon>
+  </button>
+  <ng-container *ngIf="showCustomization">
+    <vui-customization></vui-customization>
+  </ng-container>
+</div>

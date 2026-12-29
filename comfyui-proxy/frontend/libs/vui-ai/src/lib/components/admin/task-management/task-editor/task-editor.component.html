@@ -1,0 +1,379 @@
+<div class="container">
+  <div class="header">
+    <a mat-icon-button routerLink="/admin/tasks" aria-label="Back to tasks">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <h2>{{ isNew() ? 'New task' : form.name || 'Task' }}</h2>
+    @if (task(); as saved) {
+      @if (saved.isReady) {
+        <span class="badge ready">live</span>
+      } @else if (!saved.issues.length) {
+        <span class="badge" [class.test]="saved.visibility === 'test'">{{ saved.visibility }}</span>
+      }
+    }
+    <span class="spacer"></span>
+    @if (!isNew()) {
+      <button mat-stroked-button type="button" (click)="onDelete()">
+        <mat-icon>delete</mat-icon> Delete task
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <mat-spinner diameter="32"></mat-spinner>
+  }
+
+  @if (task()?.issues?.length) {
+    <div class="issues">
+      <b>This task cannot be ordered yet:</b>
+      <ul>
+        @for (issue of task()?.issues; track $index) {
+          <li>{{ issue }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <section>
+    <h3>Task</h3>
+    <div class="grid">
+      <mat-form-field class="wide">
+        <mat-label>Name</mat-label>
+        <input matInput [(ngModel)]="form.name" placeholder="Change clothes" />
+        <mat-hint>What the user sees as the title</mat-hint>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Category</mat-label>
+        <input matInput [(ngModel)]="form.category" placeholder="people" />
+        <mat-hint>Tasks are grouped by category</mat-hint>
+      </mat-form-field>
+      <mat-form-field class="narrow">
+        <mat-label>Sort order</mat-label>
+        <input matInput inputmode="numeric" [(ngModel)]="form.sortOrder" />
+        <mat-hint>Lower comes first</mat-hint>
+      </mat-form-field>
+    </div>
+    <mat-form-field class="full">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="2" [(ngModel)]="form.description"></textarea>
+    </mat-form-field>
+  </section>
+
+  <section>
+    <h3>Price</h3>
+    <div class="grid">
+      <mat-form-field class="narrow">
+        <mat-label>Token cost</mat-label>
+        <input
+          matInput
+          inputmode="numeric"
+          [ngModel]="form.tokenCost"
+          (ngModelChange)="onCostChange($event)"
+        />
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label>Estimated time (minutes)</mat-label>
+        <input
+          matInput
+          inputmode="numeric"
+          placeholder="10"
+          [(ngModel)]="form.estimatedMinutes"
+        />
+        <mat-hint>
+          @if (estimatePreview(); as preview) {
+            Users read: "{{ preview }}"
+          } @else {
+            Optional, shown to users
+          }
+        </mat-hint>
+      </mat-form-field>
+      <mat-checkbox [(ngModel)]="form.isPremium">Premium tokens only</mat-checkbox>
+      @if (maxCost() > 0 && workflow(); as w) {
+        @if (w.options.length) {
+          <span class="muted">up to {{ maxCost() }} with every extra</span>
+        }
+      }
+    </div>
+  </section>
+
+  <section>
+    <h3>Before and after</h3>
+    <p class="hint">
+      Two example pictures that show what the task does. A video is much
+      smaller than the same animation as a gif: use an
+      <b>H.264 mp4</b> (or a VP9 webm), up to 15 MB; it is stored as it is, so
+      it plays muted in a loop and only while it is on screen, and it is not
+      re-encoded or stripped of metadata. H.265 does not play in every browser
+      and is refused. An image is resized to at most 1600 px and stored
+      privately; jpg, png, gif or webp, up to 8 MB. A gif (or animated webp)
+      stays animated, at most 800 px and 200 frames, and is stored as an
+      animated webp.
+      @if (isNew()) {
+        The pictures are uploaded when you save the task.
+      }
+    </p>
+    <div class="images">
+      @for (slot of imageSlots; track slot.kind) {
+        <div class="image-slot" [attr.data-image]="slot.kind">
+          <h4>{{ slot.label }}</h4>
+          @if (imageSrc(slot.kind); as src) {
+            <lib-task-media
+              [src]="src"
+              [kind]="imageMediaKind(slot.kind)"
+              [alt]="slot.label + ' picture'"
+            />
+          } @else {
+            <div class="placeholder">No picture</div>
+          }
+          <div class="image-actions">
+            <input
+              #picker
+              type="file"
+              hidden
+              [accept]="mediaAccept"
+              (change)="onImagePicked(slot.kind, $event)"
+            />
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="imageBusy() !== null"
+              (click)="picker.click()"
+            >
+              {{ imageSrc(slot.kind) ? 'Replace' : 'Upload' }}
+            </button>
+            @if (imageSrc(slot.kind)) {
+              <button
+                mat-button
+                type="button"
+                [disabled]="imageBusy() !== null"
+                (click)="removeImage(slot.kind)"
+              >
+                Remove
+              </button>
+            }
+            @if (imageBusy() === slot.kind) {
+              <mat-spinner diameter="20"></mat-spinner>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h3>Workflow</h3>
+    <p class="hint">
+      The workflow does the work; the presets below are the values of its task
+      params, for example the prompt. Leave it empty to prepare a task without one:
+      it stays hidden from users.
+    </p>
+    <mat-form-field>
+      <mat-label>Workflow</mat-label>
+      <mat-select
+        [ngModel]="form.workflowKey"
+        (ngModelChange)="onWorkflowChange($event)"
+      >
+        <mat-option value="">(none)</mat-option>
+        @for (item of workflows(); track item.key) {
+          <mat-option [value]="item.key" [disabled]="!selectable(item)">
+            {{ item.key }}
+            @if (item.activeVersion !== null) {
+              (v{{ item.activeVersion }})
+            } @else {
+              (no active version)
+            }
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (workflowLoading()) {
+      <mat-spinner diameter="24"></mat-spinner>
+    }
+
+    @if (form.workflowKey) {
+      <!-- A new tab, so edits of this task that are not saved yet are not lost. -->
+      <a
+        mat-stroked-button
+        class="open-workflow"
+        target="_blank"
+        rel="noopener"
+        [routerLink]="['/admin/workflows/edit', form.workflowKey]"
+      >
+        <mat-icon>account_tree</mat-icon> Open workflow "{{ form.workflowKey }}"
+      </a>
+    }
+
+    @if (form.workflowKey && !workflow() && !workflowLoading()) {
+      <p class="warn">
+        This workflow has no active version, so its presets cannot be edited.
+      </p>
+    }
+
+    @if (workflow(); as w) {
+      <h4>Presets</h4>
+      @if (!w.presetSchema.length) {
+        <p class="hint">This workflow has no task params. Nothing to fill in.</p>
+      }
+      @for (field of w.presetSchema; track field.name) {
+        <div class="preset">
+          @switch (field.type) {
+            @case ('bool') {
+              <mat-checkbox
+                [(ngModel)]="presetForm[field.name]"
+                (ngModelChange)="presetsTouched = true"
+                >{{ field.label }}</mat-checkbox
+              >
+            }
+            @case ('enum') {
+              <mat-form-field>
+                <mat-label>{{ field.label }}</mat-label>
+                <mat-select
+                  [(ngModel)]="presetForm[field.name]"
+                  (ngModelChange)="presetsTouched = true"
+                >
+                  @for (value of field.values; track value) {
+                    <mat-option [value]="'' + value">{{ value }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+            @case ('int') {
+              <mat-form-field class="narrow">
+                <mat-label>{{ field.label }}</mat-label>
+                <input
+                  matInput
+                  inputmode="numeric"
+                  [(ngModel)]="presetForm[field.name]"
+                  (ngModelChange)="presetsTouched = true"
+                />
+                <mat-hint>{{ field.min ?? '' }} - {{ field.max ?? '' }}</mat-hint>
+              </mat-form-field>
+            }
+            @case ('float') {
+              <mat-form-field class="narrow">
+                <mat-label>{{ field.label }}</mat-label>
+                <input
+                  matInput
+                  inputmode="decimal"
+                  [(ngModel)]="presetForm[field.name]"
+                  (ngModelChange)="presetsTouched = true"
+                />
+                <mat-hint>{{ field.min ?? '' }} - {{ field.max ?? '' }}</mat-hint>
+              </mat-form-field>
+            }
+            @default {
+              <mat-form-field class="full">
+                <mat-label>{{ field.label }}</mat-label>
+                <textarea
+                  matInput
+                  rows="3"
+                  [(ngModel)]="presetForm[field.name]"
+                  (ngModelChange)="presetsTouched = true"
+                ></textarea>
+                @if (field.required && field.default === null) {
+                  <mat-hint>Required</mat-hint>
+                }
+              </mat-form-field>
+            }
+          }
+        </div>
+      }
+
+      <h4>What users will see</h4>
+      <ul class="preview">
+        @for (input of w.inputs; track input.slot) {
+          <li>
+            Upload {{ input.kind === 'image' ? 'an' : 'a' }} <b>{{ input.kind }}</b>:
+            {{ input.label }}
+            @if (!input.required) {
+              <span class="muted">(optional)</span>
+            }
+          </li>
+        } @empty {
+          <li>No upload needed</li>
+        }
+        @for (option of w.options; track option.name) {
+          <li>
+            Option: {{ option.label }}
+            @if (option.extraTokenCost !== null) {
+              <span class="muted">costs extra tokens</span>
+            }
+          </li>
+        }
+        @for (output of w.outputs; track output.name) {
+          <li>
+            Result: {{ output.kind }}
+            <span class="muted">({{ output.role }})</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="option-pictures">
+    <h3>Pictures for option values</h3>
+    <p class="hint">
+      An example picture for a value a user can choose. On the order page an
+      info button next to the option opens them all in a popover; a value
+      without a picture shows "No sample picture". Pictures of a value that is
+      renamed or removed are deleted when the task is saved.
+    </p>
+    @if (isNew()) {
+      <p class="hint">Save the task first.</p>
+    } @else if (workflow()) {
+      @if (form.workflowKey === task()?.workflowKey) {
+        <lib-option-pictures
+          [taskId]="id()!"
+          [options]="workflow()!.options"
+          [images]="task()?.optionImages"
+          [kinds]="task()?.optionMediaKinds"
+          (updated)="onOptionImagesUpdated($event)"
+        />
+      } @else {
+        <p class="hint">Save the task with this workflow first.</p>
+      }
+    } @else {
+      <p class="hint">Choose a workflow that has an active version.</p>
+    }
+  </section>
+
+  <section>
+    <h3>Visibility</h3>
+    <div class="grid">
+      <mat-form-field class="wide">
+        <mat-label>Who can see this task</mat-label>
+        <mat-select [(ngModel)]="form.visibility">
+          @for (option of visibilityOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <p class="hint">{{ visibilityHint() }}</p>
+  </section>
+
+  <div class="footer">
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="saving() || loading()"
+      (click)="save()"
+    >
+      {{ isNew() ? 'Create task' : 'Save' }}
+    </button>
+    @if (saving()) {
+      <mat-spinner diameter="24"></mat-spinner>
+    }
+  </div>
+
+  @if (errors().length) {
+    <div class="errors">
+      <b>Fix before saving:</b>
+      <ul>
+        @for (error of errors(); track $index) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>
