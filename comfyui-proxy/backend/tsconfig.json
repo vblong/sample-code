@@ -1,0 +1,56 @@
+{
+    // Visit https://aka.ms/tsconfig to read more about this file
+    "compilerOptions": {
+        "allowJs": true,
+        "checkJs": false,
+        "declaration": false,
+        "declarationMap": false,
+        "esModuleInterop": true,
+        "exactOptionalPropertyTypes": true,
+        "isolatedModules": false,
+        "jsx": "react-jsx",
+        // Environment Settings
+        // See also https://aka.ms/tsconfig/module
+        // "types": [],
+        // For nodejs:
+        "lib": [
+            "esnext"
+        ],
+        "module": "NodeNext",
+        "moduleDetection": "force",
+        "moduleResolution": "NodeNext",
+        "noImplicitAny": true,
+        // Stricter Typechecking Options
+        "noUncheckedIndexedAccess": true,
+        "noUncheckedSideEffectImports": true,
+        "outDir": "./dist",
+        "resolveJsonModule": true,
+        // File Layout
+        "rootDir": ".",
+        "skipLibCheck": true,
+        // and npm install -D @types/node
+        // Other Outputs
+        "sourceMap": true,
+        // Style Options
+        // "noImplicitReturns": true,
+        // "noImplicitOverride": true,
+        // "noUnusedLocals": true,
+        // "noUnusedParameters": true,
+        // "noFallthroughCasesInSwitch": true,
+        // "noPropertyAccessFromIndexSignature": true,
+        // Recommended Options
+        "strict": true,
+        "target": "ES2022",
+        "types": [
+            "node"
+        ],
+        "verbatimModuleSyntax": false
+    },
+    "exclude": [
+        "node_module",
+        "dist"
+    ],
+    "include": [
+        "./**/*"
+    ]
+}

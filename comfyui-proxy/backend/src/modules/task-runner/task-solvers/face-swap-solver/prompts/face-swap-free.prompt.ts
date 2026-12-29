@@ -1,0 +1,33 @@
+// Face swap workflow (free tier): reference faces are batched and applied to the portrait.
+export const faceSwapFreePrompt = {
+  "1": { inputs: { image: "face_1.png" }, class_type: "LoadImage", _meta: { title: "Face 1" } },
+  "2": { inputs: { image: "face_2.png" }, class_type: "LoadImage", _meta: { title: "Face 2" } },
+  "3": { inputs: { image: "face_3.png" }, class_type: "LoadImage", _meta: { title: "Face 3" } },
+  "4": { inputs: { image: "face_4.png" }, class_type: "LoadImage", _meta: { title: "Face 4" } },
+  "5": { inputs: { image: "face_5.png" }, class_type: "LoadImage", _meta: { title: "Face 5" } },
+  "15": { inputs: { image: "portrait.png" }, class_type: "LoadImage", _meta: { title: "Portrait" } },
+  "16": {
+    inputs: {
+      "images.image0": ["1", 0],
+      "images.image1": ["2", 0],
+      "images.image2": ["3", 0],
+      "images.image3": ["4", 0],
+    },
+    class_type: "BatchImagesNode",
+    _meta: { title: "Batch Face Images" },
+  },
+  "36": { inputs: { String: "portrait photo, natural lighting" }, class_type: "String", _meta: { title: "Prompt" } },
+  "37": { inputs: { String: "blurry, low quality" }, class_type: "String", _meta: { title: "Negative Prompt" } },
+  "38": { inputs: { String: "" }, class_type: "String", _meta: { title: "Extra Prompt" } },
+  "39": { inputs: { String: "" }, class_type: "String", _meta: { title: "Extra String" } },
+  "40": { inputs: { String: "" }, class_type: "String", _meta: { title: "Extra String" } },
+  "65": { inputs: { String: "portrait photo, natural lighting" }, class_type: "String", _meta: { title: "Positive Prompt" } },
+  "24": { inputs: { text: ["36", 0], clip: ["61", 1] }, class_type: "CLIPTextEncode", _meta: { title: "Positive Conditioning" } },
+  "25": { inputs: { text: ["37", 0], clip: ["61", 1] }, class_type: "CLIPTextEncode", _meta: { title: "Negative Conditioning" } },
+  "61": { inputs: { ckpt_name: "model.safetensors" }, class_type: "CheckpointLoaderSimple", _meta: { title: "Load Checkpoint" } },
+  "62": { inputs: { model: ["61", 0], positive: ["24", 0], negative: ["25", 0], seed: 0, steps: 20, cfg: 7 }, class_type: "KSampler", _meta: { title: "KSampler" } },
+  "63": { inputs: { model: ["61", 0], positive: ["24", 0], negative: ["25", 0], seed: 0, steps: 20, cfg: 7 }, class_type: "KSampler", _meta: { title: "KSampler" } },
+  "11": { inputs: { samples: ["62", 0], vae: ["61", 2] }, class_type: "VAEDecode", _meta: { title: "VAE Decode" } },
+  "60": { inputs: { samples: ["63", 0], vae: ["61", 2] }, class_type: "VAEDecode", _meta: { title: "VAE Decode" } },
+  "30": { inputs: { filename_prefix: "vui-ai/face_swap", images: ["60", 0] }, class_type: "SaveImage", _meta: { title: "Save Image" } },
+};

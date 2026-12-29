@@ -1,0 +1,45 @@
+{
+  "author": "",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1125.0",
+    "@aws-sdk/s3-request-presigner": "^3.1125.0",
+    "@paypal/checkout-server-sdk": "^1.0.3",
+    "axios": "^1.7.9",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.11.5",
+    "node-schedule": "^2.1.1",
+    "sequelize": "^6.37.7",
+    "sharp": "^0.33.5",
+    "umzug": "^3.8.2",
+    "uuid": "^11.0.3",
+    "ws": "^8.21.3"
+  },
+  "description": "",
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.1.2",
+    "@types/node-schedule": "^2.1.8",
+    "@types/ws": "^8.18.1",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.1",
+    "typescript": "^5.7.2"
+  },
+  "license": "ISC",
+  "main": "index.js",
+  "name": "vui-ai-be",
+  "scripts": {
+    "build": "tsc",
+    "dev": "nodemon",
+    "socket-scan": "socket scan create .",
+    "start": "node main.js",
+    "test": "tsx --test src/modules/workflow/*.test.ts src/modules/task/*.test.ts src/modules/transfer/*.test.ts src/modules/pricing/*.test.ts src/modules/payments/*.test.ts helper/*.test.ts"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

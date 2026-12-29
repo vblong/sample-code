@@ -1,0 +1,18 @@
+export const DiToken = {
+    Order: "OrderService",
+    TaskRunner: "TaskRunnerService",
+    TextToImageSolver: "TextToImageSolverService",
+    EditSolver: "EditSolverService",
+    FaceSwapSolver: "FaceSwapSolverService",
+    ImageToVideoSolver: "ImageToVideoSolverService",
+    ComfyUI: "ComfyUIService",
+    ComfyUISocket: "ComfyUISocketService",
+    Workflow: "WorkflowService",
+    NodeClass: "NodeClassService",
+    Transfer: "TransferService",
+    WorkflowRunner: "WorkflowRunnerService",
+    Task: "TaskService",
+    TaskOrder: "TaskOrderService",
+    Pricing: "PricingService",
+    Payment: "PaymentService",
+};

@@ -1,0 +1,18 @@
+{
+    "exec": "npm run build && tsx -r dotenv/config dist/main.js development ts-node -r dotenv/config dist/main.js development",
+    "ext": "ts,js,json",
+    "ignore": [
+        "dist"
+    ],
+    "watch": [
+        ".",
+        "modules",
+        "migrations",
+        "helper",
+        "db",
+        "src",
+        "models",
+        "routes",
+        "services"
+    ]
+}
